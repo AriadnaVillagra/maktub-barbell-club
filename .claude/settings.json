@@ -1,9 +1,39 @@
 {
-  "permissions": {
-    "allow": [
-      "WebFetch(domain:developers.google.com)",
-      "WebFetch(domain:groups.google.com)",
-      "WebFetch(domain:support.google.com)"
+  "env": {
+    "WORKFLOW_POLICY": "docs/workflow/WorkArtifacts.md",
+    "ACTIVE_WORK_ROOT": ".plans",
+    "BACKLOG_ROOT": "docs/backlog",
+    "WORKFLOW_FANOUT": "allowed",
+    "ROADMAP_DOC": "docs/ROADMAP.md",
+    "DEV_STATUS_DOC": "docs/DEVELOPMENT_STATUS.md",
+    "USAGE_LOG": ".claude/usage.local.jsonl",
+    "TRACKER_LANG": "es"
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tooling/generate-project-tracker.mjs\" --hook"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tooling/log-usage.mjs\""
+          }
+        ]
+      }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tooling/statusline.mjs\""
   }
 }

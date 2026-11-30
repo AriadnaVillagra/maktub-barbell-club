@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Project Architect · Tracker</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d1117;--panel:#161b22;--panel2:#1c232d;--border:#303946;--text:#e6edf3;--muted:#9aa7b5;--green:#3fb982;--blue:#58a6ff;--red:#ff7b72;--gray:#8b949e}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:900px;margin:0 auto;padding:38px 22px 64px}header{margin-bottom:24px}h1{font-size:25px;letter-spacing:-.5px;margin:0 0 5px}header p,.muted{color:var(--muted);margin:0}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}.stat,.phase,.notice{background:var(--panel);border:1px solid var(--border);border-radius:12px}.stat{padding:16px}.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:25px;font-weight:700;margin-top:4px;letter-spacing:-.5px}.progress-wrap{background:#27313d;border-radius:99px;height:9px;overflow:hidden;margin-top:17px}.progress{height:100%;background:var(--green);border-radius:99px;transition:width .2s}
+    .section-title{font-size:15px;margin:30px 0 12px}.phase{margin:10px 0;overflow:hidden}.phase summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 16px}.phase summary::-webkit-details-marker{display:none}.phase summary:after{content:"⌄";margin-left:auto;color:var(--muted);font-size:18px}.phase[open] summary:after{content:"⌃"}.phase-name{font-weight:650;flex:1}.phase-num{color:var(--muted);font-variant-numeric:tabular-nums}.state{font-size:11px;font-weight:650;border-radius:99px;padding:4px 9px;white-space:nowrap}.state.completed{color:var(--green);background:#153b2d}.state.in-progress{color:var(--blue);background:#142e4a}.state.planned,.state.unknown{color:#c1c8d0;background:#2a3038}.state.blocked{color:var(--red);background:#492321}.details{border-top:1px solid var(--border);padding:15px 17px 17px;color:#c7d0d9}.details h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 5px}.details h3:first-child{margin-top:0}.details p{margin:4px 0;white-space:pre-line}.checks{list-style:none;margin:5px 0;padding:0}.checks li{margin:5px 0}.checks li:before{content:"○";display:inline-block;width:19px;color:var(--muted)}.checks li.done:before{content:"✓";color:var(--green)}.empty{color:var(--muted);font-style:italic}.notice{padding:13px 15px;margin:18px 0;color:#e6c77a;border-color:#66552c;background:#211d13}.notice ul{margin:6px 0 0;padding-left:20px}.footer{color:var(--muted);font-size:11px;margin-top:25px}
+    .plan{background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin:8px 0;overflow:hidden}.plan-head{display:flex;align-items:center;gap:10px;padding:10px 12px;flex-wrap:wrap}.plan-name{font-weight:650;flex:1;font-family:ui-monospace,Menlo,monospace;font-size:13px}.plan-meta{color:var(--muted);font-size:12px}.plan table{width:100%;border-collapse:collapse;font-size:12.5px}.plan td{padding:6px 12px;border-top:1px solid var(--border);vertical-align:top}.plan td.id{font-family:ui-monospace,Menlo,monospace;color:var(--muted);white-space:nowrap}.plan tr.task td.id{padding-left:24px}.plan tr.issue td.id{padding-left:36px}.plan tr.story td{font-weight:650}.plan .blocked-by{color:var(--red);font-size:11.5px}.state.stub{color:#c1c8d0;background:#2a3038}.state.refined{color:#d2a8ff;background:#2f2346}.state.review{color:#e6c77a;background:#3a3017}.state.done{color:var(--green);background:#153b2d}
+    @media(max-width:600px){.plan td.id{white-space:normal}main{padding:25px 14px 45px}.stats{gap:7px}.stat{padding:11px}.stat-value{font-size:21px}.phase summary{gap:8px;padding:13px 11px}.phase-name{font-size:13px}.state{font-size:10px;padding:3px 7px}}
+  </style>
+  <script>/* TRACKER_DATA */</script>
+</head>
+<body>
+<main>
+  <header><h1>Project Architect</h1><p id="subtitle">Development tracker · MVP 1</p></header>
+  <section class="stats" aria-label="{{progressLabel}}">
+    <div class="stat"><div class="stat-label">{{completedPhases}}</div><div class="stat-value" id="completed">—</div></div>
+    <div class="stat"><div class="stat-label">{{progress}}</div><div class="stat-value" id="percentage">—</div><div class="progress-wrap"><div class="progress" id="progress" style="width:0%"></div></div></div>
+    <div class="stat"><div class="stat-label">{{nextPhase}}</div><div class="stat-value" id="next" style="font-size:16px;line-height:1.4">—</div></div>
+  </section>
+  <div id="warnings"></div>
+  <h2 class="section-title" id="phase-heading">{{phasesHeading}}</h2>
+  <section id="phases" aria-live="polite"></section>
+  <div id="other-plans"></div>
+  <div id="usage"></div>
+  <p class="footer" id="updated"></p>
+</main>
+<script>
+  const data = window.TRACKER_DATA;
+  const t = data.ui;
+  const f = (template, values = {}) => template.replace(/\{(\w+)\}/g, (_, key) => values[key]);
+  const $ = (id) => document.getElementById(id);
+  const esc = (value='') => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const stateClass = state => ({'Completed':'completed','In Progress':'in-progress','Planned':'planned','Blocked':'blocked','stub':'stub','refined':'refined','in-progress':'in-progress','blocked':'blocked','review':'review','done':'done'}[state] || 'unknown');
+    const fmt = n => n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n/1e3)}k` : String(n);
+  const usageText = u => f(t.usage, {input: fmt(u.input + u.cacheWrite), cache: fmt(u.cacheRead), output: fmt(u.output)});
+  const costText = u => u.cost === null ? t.costUnavailable : `$${u.cost.toFixed(2)}`;
+  const ratioText = u => u.cacheHitRatio === null ? '—' : `${Math.round(u.cacheHitRatio * 100)}%`;
+  const rowCells = u => `<td>${fmt(u.input + u.cacheWrite)}</td><td>${fmt(u.cacheRead)}</td><td>${fmt(u.output)}</td><td>${esc(costText(u))}</td><td>${ratioText(u)}</td><td>${u.sessions}</td>`;
+  const usageHead = first => `<tr><td class="id">${first}</td><td>${t.input}</td><td>${t.cache}</td><td>${t.output}</td><td>${t.cost}</td><td>${t.cacheRatio}</td><td>${t.sessions}</td></tr>`;
+  const usageTable = (first, rows, label) => `<table>${usageHead(first)}${rows.map(u => `<tr><td class="id">${esc(label(u))}</td>${rowCells(u)}</tr>`).join('')}</table>`;
+  const split = u => `<div class="plan-meta" style="padding:6px 12px">${esc(t.mainSession)}: ${fmt(u.main.total)} · ${esc(costText(u.main))} · ${esc(t.subagents)}: ${fmt(u.subagent.total)} · ${esc(costText(u.subagent))}</div><div class="plan-meta" style="padding:0 12px 6px">${esc(t.perModel)}: ${u.models.map(m => `${esc(m.model)} ${fmt(m.total)} · ${esc(costText(m))}`).join(' | ')}</div>`;
+  const planUsage = u => `${split(u)}${usageTable(t.stage, u.stages, r => r.label)}${usageTable(t.entry, u.entries, r => r.label)}`;
+  const renderPlan = plan => {
+    const meta = [t.stages[plan.stage], plan.magnitude, plan.total ? f(t.tasks, {done: plan.done, total: plan.total}) : '', plan.review ? f(t.inReview, {count: plan.review}) : '', plan.blocked ? f(t.blockedCount, {count: plan.blocked}) : '', plan.usage ? f(t.claude, {usage: `${usageText(plan.usage)} · ${t.cost}: ${costText(plan.usage)}`}) : ''].filter(Boolean).join(' · ');
+    const rows = plan.entries.map(e => `<tr class="${e.level}"><td class="id">${esc(e.id)}</td><td>${esc(e.title)}${e.blockedBy ? `<div class="blocked-by">${esc(f(t.blockedBy, {ids: e.blockedBy}))}</div>` : ''}</td><td><span class="state ${stateClass(e.state)}">${esc(e.state)}</span></td></tr>`).join('');
+    return `<div class="plan"><div class="plan-head"><span class="plan-name">${esc(plan.name)}</span><span class="plan-meta">${esc(meta)}</span></div>${rows ? `<table>${rows}</table>` : ''}${plan.usage ? planUsage(plan.usage) : ''}</div>`;
+  };
+  $('subtitle').textContent = f(t.subtitle, {title: data.title});
+  $('completed').textContent = `${data.completed} / ${data.total}`;
+  $('percentage').textContent = `${data.percentage}%`;
+  $('progress').style.width = `${data.percentage}%`;
+  $('next').textContent = data.nextPhase;
+  $('phase-heading').textContent = `${t.phasesHeading} (${data.total})`;
+  if (data.warnings.length) $('warnings').innerHTML = `<div class="notice"><strong>${t.reviewDocs}</strong><ul>${data.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`;
+  $('phases').innerHTML = data.phases.map(p => {
+    const checks = p.checks.length ? `<h3>${t.checks}</h3><ul class="checks">${p.checks.map(c=>`<li class="${c.done?'done':''}">${esc(c.text)}</li>`).join('')}</ul>` : '';
+    const blocks = [ [t.objective,p.objective], [t.dependencies,p.dependencies], [t.tasksHeading,p.tasks], [t.blockers,p.blockers], [t.nextSteps,p.nextSteps], [t.criteria,p.criteria], [t.configuration,p.configuration], [t.notes,p.notes] ];
+    const content = blocks.filter(([,v])=>v).map(([label,value])=>`<h3>${label}</h3><p>${esc(value)}</p>`).join('');
+    const plans = p.plans.length ? `<h3>${t.activePlans}</h3>${p.plans.map(renderPlan).join('')}` : '';
+    const badge = p.plans.length ? `<span class="plan-meta">${p.plans.length} ${p.plans.length === 1 ? t.plan : t.plans}</span>` : '';
+    return `<details class="phase"${p.plans.length ? ' open' : ''}><summary><span class="phase-num">${String(p.number).padStart(2,'0')}</span><span class="phase-name">${esc(p.name)}</span>${badge}<span class="state ${stateClass(p.state)}">${esc(p.state)}</span></summary><div class="details">${plans}${checks}${content || (plans ? '' : `<p class="empty">${t.noDetails}</p>`)}</div></details>`;
+  }).join('');
+  if (data.otherPlans.length) $('other-plans').innerHTML = `<h2 class="section-title">${f(t.otherPlans, {count: data.otherPlans.length})}</h2>${data.otherPlans.map(renderPlan).join('')}`;
+  if (data.usage.length) $('usage').innerHTML = `<h2 class="section-title">${t.usageHeading}</h2><div class="plan">${usageTable(t.branch, data.usage, u => u.branch)}<div class="plan-meta" style="padding:6px 12px">${esc(f(t.priceDate, {date: data.priceDate}))}</div></div>`;
+  const date = new Date(data.generatedAt);
+  $('updated').textContent = f(t.generated, {date: date.toLocaleString()});
+</script>
+</body>
+</html>

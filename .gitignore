@@ -16,6 +16,8 @@ apps/backend/.dart_frog/
 
 # Claude Code (personal)
 .claude/settings.local.json
+.claude/usage.local.jsonl
+PROJECT_TRACKER.html
 
 # Repo propio (CaptainNEXUS/PowerLifter), se mantiene aparte
 reference/

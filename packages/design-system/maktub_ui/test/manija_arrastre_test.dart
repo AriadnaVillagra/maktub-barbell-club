@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:maktub_ui/maktub_ui.dart';
 
 void main() {
@@ -12,9 +13,7 @@ void main() {
             body: ReorderableListView(
               buildDefaultDragHandles: false,
               onReorderItem: (_, _) {},
-              children: [
-                ManijaArrastre(key: const Key('m'), index: 0),
-              ],
+              children: [ManijaArrastre(key: const Key('m'), index: 0)],
             ),
           ),
         ),

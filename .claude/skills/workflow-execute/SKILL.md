@@ -1,103 +1,92 @@
 ---
 name: workflow-execute
-description: The execution stage of a piece of work, carrying refined issues to commits one task at a time, up to a merge ready for human review. Use once an item is broken down and its tracker exists, to work on it.
+description: Execution stage of a piece of work. Carries refined work to one commit per commit-level entry on the item's branch, one at a time. Use once an item is broken down and its tracker exists. When the moment fits, suggest it and ask before running it.
 argument-hint: <item name>
-user-invocable: true
 ---
 
-# Skill: Workflow Execute
+# Workflow Execute
 
-Carry a broken-down item forward by executing its issues, coordinated one task at a time. A task is the unit of a run: its issues are dispatched, in parallel where they are independent and in order where they are not, until the task is ready for a merge that a person reviews.
+Carry a broken-down item forward one commit-level entry at a time. That entry is the unit of a run: its execution-level children are dispatched, in parallel where they are independent and in order where they are not, and the run ends in one commit on the item's branch.
 
-**Assumed input:** An item folder in the active-work location holding a progress tracker. If there is no tracker, the item has not been broken down; stop and report that, pointing at the breakdown stage.
+**Input:** an item folder in `$ACTIVE_WORK_ROOT` holding the tracker. Without one, the item is not broken down: point at `/workflow-breakdown` and stop.
+**Output:** one commit per finished commit-level entry on the item's branch, and a tracker kept true as the work lands. It never merges and never writes to the default branch.
 
-**Produces:** Commits for the issues executed, a tracker kept true as they land, and one or more tasks brought to merge-ready. It never merges and never writes to `main`.
-
-The tracker is the only source of what to do next. State is never reconstructed by reading the documents beneath an entry; that is the cost the tracker exists to remove.
-
----
+The tracker is the only source of what to do next. State is never reconstructed from the documents beneath an entry; that is the cost the tracker exists to remove.
 
 ## Parameters
 
-Resolve these before doing anything else.
+Resolve before anything else.
 
-- **`WORKFLOW_POLICY`** — the project's work policy: the magnitude scale, the ladder, the artifact model, the naming scheme and the progress model. Follow its links. If unset, ask for it.
-- **Active-work location**, **level definitions**, **tracker format**, **naming scheme** — all resolve from the policy.
-- **The item folder path** — the active-work location plus the item name this skill was invoked on. Resolve it once, as an absolute path, and pass it to every subagent.
-- **`WORKFLOW_FANOUT`** — whether issues may be executed by subagents. If unset, ask once. Anything short of an explicit refusal is permission. Without it, issues run one at a time in the main conversation.
-- **Model and effort criteria** — the project or user context that says which model tier and effort a kind of change warrants. It governs how an issue's suggested model and effort is read and adjusted.
-- **Isolation capability** — whether the environment can give a subagent its own worktree. This decides how independent issues may run concurrently. Determine it once.
+- **`$WORKFLOW_POLICY`**: read it and, of the files it links, only the tracker's format and states. Its Roles section resolves the levels, the model tiers, the validation commands, the default branch and the rules this skill invokes. The version-control and subagent rules govern every branch, commit and dispatch here; the project already loads them, so follow them without re-reading.
+- **The item folder**: `$ACTIVE_WORK_ROOT/<item>`, resolved once as an absolute path and passed to every subagent.
+- **`$WORKFLOW_FANOUT`**: whether execution-level work may run in subagents, as the policy defines its values. Without fan-out, it runs one at a time in the main conversation.
+- **Isolation**: whether the environment can give a subagent its own worktree. Determine it once. A worktree starts from the last commit: when the branch carries uncommitted work the entry needs, run without isolation.
+- **Usage budget**: ask, as one multiple-choice question, whether what remains covers a whole commit-level entry. If it does not, do not start one.
+- **The branch**: named after the item. If it does not exist, create it from the default branch. If the current branch is neither, stop and ask.
 
----
+## 1. Select the entry
 
-## Phase 1 — Select the task
+Open the tracker and nothing else. In id order, take the first commit-level entry that is `refined` or `in-progress`, not `blocked`, with at least one `refined` child that nothing blocks. That entry is this run's unit.
 
-Open the tracker and nothing else. Walk it in numeric order and take the first **task** that is not blocked, is refined or in progress, and has at least one issue that is refined and blocked by nothing. That task is this run's unit.
+If there is none, do not descend into documents to find work. Resolve why:
 
-If no such task exists, do not descend into documents to find work. Resolve why instead:
+- The next open entry is a `stub`: the work is not broken down that far. Point at `/workflow-breakdown` and stop.
+- Everything open is blocked: report the blockers as the tracker records them, and stop.
+- A review-level entry is in `review`: stop. Its review is the developer's gate.
+- Everything is done: go to close.
 
-- The earliest open entry is a stub with nothing refined beneath it: the work is not broken down that far. Stop and defer to the breakdown stage.
-- Every remaining entry is blocked: report the blockers, backward-pointing as the tracker records them, and stop.
-- A story has all its tasks done and is pending review: stop. Story review is a human gate.
-- Everything at the top level is done: report the item as complete and leave its disposal, which removes the folder, to a person.
+## 2. Read the entry
 
----
+Read the entry's document. Its concurrency section is the authority on which children run together and which wait on a sibling; take it as given and never re-derive dependency from the children's bodies. Breakdown settled that at the one level that sees all of them at once.
 
-## Phase 2 — Read the task
+The runnable set is the children that are `refined`, blocked by nothing, and not waiting on an open sibling. Read only each one's suggested model and effort; its full body is read by whoever executes it, so the coordinator's context stays lean.
 
-Read the task document. Its concurrency section is the authority on which issues may run together and which wait on a sibling; take it as given and never re-derive dependency from the issue bodies. That question was settled at breakdown by the one level that sees all the issues at once.
+## 3. Plan the wave
 
-From the tracker, take the state of each issue under this task. The runnable set is the issues that are refined, blocked by nothing, and not waiting on a sibling still open. Read each runnable issue's suggested model and effort, and no more of it; the full body is read by whoever executes the issue, not by the coordinator, whose context stays lean.
+A wave is the runnable set that can start together now.
 
----
+- Start from each child's suggested model and effort. Lower it on your own where the change is plainly cheaper, saying why. Raise it only with the developer's OK, carrying the reason; a raise is confirmed at the wave or it does not happen.
+- Independent children with isolation run concurrently, each in its own worktree. Without isolation, they run concurrently only where their changes land on disjoint files; otherwise in order.
+- Dependent children run in order, each after its predecessor's work is in.
 
-## Phase 3 — Plan the wave
+Present the wave (children, models, efforts, mode) and wait for authorization, per wave.
 
-A wave is the runnable set that can start together right now.
+## 4. Execute the wave
 
-For each issue in it, take its suggested model and effort as the starting point. Lower it on your own where the change is plainly cheaper than the recommendation, with a stated reason. Raise it only with the developer's decision, carrying the justification for the raise. State the model and effort chosen for each issue when presenting the wave.
+Mark each child `in-progress` at the moment it is dispatched: the mark is the claim, and it precedes the work. Only the main conversation edits the tracker.
 
-Choose how the wave runs:
+One subagent per child, clean context, at the chosen model and effort, in its worktree where the wave is isolated. Give it the item folder path, the child's document, its parent's document, and the subagent rule's limits, including that it must not search outside the repository. It resolves the rules the document names, makes the change, runs the project's validation, and may commit inside its worktree as the subagent rule allows. It writes nothing outside its document's scope.
 
-- Independent issues with isolation available run concurrently, each in its own worktree.
-- Independent issues without isolation run concurrently only where their changes land on disjoint files; where they overlap, they run in order instead.
-- Dependent issues run in order, each after its predecessor's commit is in.
+Each returns whether done was met, its commits, and anything that blocked it.
 
-Present the wave, its models and efforts, and its mode, and wait for authorization. Authorize per wave, not once for the task. A proposed raise is confirmed here or it does not happen.
+- **Done:** bring its work onto the item's branch as the subagent rule says, mark the child `done`, and run the tracker's close sweep.
+- **Blocked:** mark it `blocked` with the cause recorded as the tracker writes causes, keep or drop what is coherent, and carry on with the rest of the wave. A blocker is found by attempting the work; finding one is normal.
+- **Always:** clean up the worktree and its branch as the subagent rule says, and confirm nothing remains.
+- **Out of brief:** if a subagent did work beyond its document, describe it and ask whether to keep it.
 
----
+Re-read the tracker after the wave. If the entry now has a further runnable set, plan the next wave within the same entry.
 
-## Phase 4 — Execute the wave
+**Promotion halts execution.** If a child will not fit its parent, or the entry will not fit one reviewable commit, stop, keep what is coherent, report what does not fit, and point at `/workflow-design`. Do not push through to a change nobody can review, and do not rename or amend anything already written.
 
-Mark each issue in progress in the tracker at the moment it is dispatched. The mark is the claim, and it precedes the work. The coordinator edits the tracker at every point; no subagent touches it.
+## 5. Finish the entry
 
-One subagent per issue, clean context, at the chosen model and effort, in its worktree where the wave is isolated. Give it the item folder path, the issue document, its parent task document, and the naming scheme, and let it resolve the standing instructions the issue names, the build, run and instrumentation skills that govern the change. It executes that one issue and produces the commit its "what finishing means" defines: the clean build, the run and its output, the acceptance shown. It writes nothing outside its issue.
+When every child is done:
 
-Each subagent returns whether finishing was met, the commit, and anything that blocked it.
+1. Run `/post-agentic-work-review` over the change.
+2. Run the project's validation and report the results.
+3. Write the entry's test steps (setup, numbered steps with expected results including the cases that must be refused or left unchanged, teardown) into its document's test steps section, and show them.
+4. Ask for the OK to commit. With it, check the branch as the version-control rule says and make the single commit. Fill its hash in the tracker and mark the entry `done`.
+5. If that completes a review-level entry, mark it `review` and stop: the developer reviews it.
 
-- On success, mark the issue done. Then run the close sweep the progress model requires: remove the issue's name from every blocker list that cites it, and return each entry so freed to the state it held before it blocked.
-- On a blocker, mark the issue blocked from in progress, record the cause backward-pointing on its entry, land or discard whatever is coherent, and carry on with the rest of the wave. A blocker is discovered by attempting the work; finding one is normal.
+Then stop. The next entry is a fresh selection the developer authorizes, not a continuation assumed. Nothing in this conversation is needed for it: recommend `/clear` and resuming with `/workflow-execute <item>`.
 
-Where the wave was isolated, reconcile each returned commit onto the task branch as it lands.
+## Close
 
-**Promotion halts execution.** If an issue will not fit one commit, or the task will not fit one merge a reviewer can evaluate, stop. Land or discard what is coherent, report what does not fit, and defer to the magnitude and breakdown stages. Do not push through to a change nobody can review, and do not rename or amend anything already written.
-
----
-
-## Phase 5 — Close the task or continue
-
-Re-read the tracker after the wave. If the task now has a further runnable wave, a set that the just-landed commits unblocked, return to Phase 3 for it within the same task.
-
-When every issue of the task is done, the task is merge-ready but not done: its merge is its review, and that merge is a person's. Present the task as merge-ready. A preparation pass over the branch, a cleanup or a simplification, may be offered here before review; it is a suggestion, not a step taken unasked.
-
-Then stop. Taking up the next task is a fresh selection the developer authorizes, not a continuation assumed. Story review and item completion are human gates this skill does not cross.
-
----
+When every entry is done, follow the policy's close step: propose moving what outlives the work into the project documents, update the development status, then propose deleting the item folder or archiving it. Act only on the developer's answer. The merge request is the developer's.
 
 ## Boundaries
 
-- Execution does not design, does not break down, and does not revise magnitude. It reports a stub, a blocker or an overflow, and stops.
-- It never writes to `main`, by merge or by direct commit. It readies the branch and hands off.
-- The coordinator owns every tracker edit, at claim, close, block and unblock. No subagent touches the tracker.
-- State is read from the tracker, never reconstructed from the documents beneath it. Concurrency is read from the task, never re-derived.
+- Execution does not design, break down or revise magnitude. It reports a stub, a blocker or an overflow, and stops.
+- It never merges, never writes to the default branch, and never writes the merge request description.
+- State is read from the tracker, never reconstructed from the documents beneath it. Concurrency is read from the entry's document, never re-derived.
 - No wave runs past a gate the developer has not given.
