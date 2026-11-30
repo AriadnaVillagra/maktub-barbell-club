@@ -47,11 +47,11 @@ deps:
 test:
 	cd packages/maktub_core && dart test
 	cd apps/backend && dart test
-	cd packages/maktub_ui && flutter test
+	cd packages/design-system/maktub_ui && flutter test
 	cd apps/frontend && flutter test
 
 analyze:
 	cd packages/maktub_core && dart analyze
 	cd apps/backend && dart analyze
-	cd packages/maktub_ui && flutter analyze
+	cd packages/design-system/maktub_ui && flutter analyze
 	cd apps/frontend && flutter analyze

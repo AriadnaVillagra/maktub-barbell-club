@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:maktub_ui/maktub_ui.dart';
 
 /// Criterio 4 de F17: todos los pares texto/fondo de los dos temas pasan WCAG AA.
 void main() {
-  for (final (nombre, tema) in [('oscuro', TemaMaktub.oscuro()), ('claro', TemaMaktub.claro())]) {
+  for (final (nombre, tema) in [
+    ('oscuro', TemaMaktub.oscuro()),
+    ('claro', TemaMaktub.claro()),
+  ]) {
     group('tema $nombre', () {
       final e = tema.colorScheme;
       final c = tema.extension<ColoresMaktub>()!;
@@ -19,33 +23,112 @@ void main() {
 
       void cumple(String par, Color texto, Color fondo, double minimo) {
         final r = contraste(texto, fondo);
-        expect(r, greaterThanOrEqualTo(minimo), reason: '$par: ${r.toStringAsFixed(2)}:1 < $minimo:1');
+        expect(
+          r,
+          greaterThanOrEqualTo(minimo),
+          reason: '$par: ${r.toStringAsFixed(2)}:1 < $minimo:1',
+        );
       }
 
       test('texto sobre todas las superficies', () {
         for (final s in superficies.entries) {
-          cumple('onSurface / ${s.key}', e.onSurface, s.value, Wcag.textoNormal);
-          cumple('onSurfaceVariant / ${s.key}', e.onSurfaceVariant, s.value, Wcag.textoNormal);
-          cumple('primary (texto) / ${s.key}', e.primary, s.value, Wcag.textoNormal);
-          cumple('error (texto) / ${s.key}', e.error, s.value, Wcag.textoNormal);
-          cumple('exito (texto) / ${s.key}', c.exito.fondo, s.value, Wcag.textoNormal);
-          cumple('alerta (texto) / ${s.key}', c.alerta.fondo, s.value, Wcag.textoNormal);
-          cumple('enfasis (texto) / ${s.key}', c.enfasis, s.value, Wcag.textoNormal);
+          cumple(
+            'onSurface / ${s.key}',
+            e.onSurface,
+            s.value,
+            Wcag.textoNormal,
+          );
+          cumple(
+            'onSurfaceVariant / ${s.key}',
+            e.onSurfaceVariant,
+            s.value,
+            Wcag.textoNormal,
+          );
+          cumple(
+            'primary (texto) / ${s.key}',
+            e.primary,
+            s.value,
+            Wcag.textoNormal,
+          );
+          cumple(
+            'error (texto) / ${s.key}',
+            e.error,
+            s.value,
+            Wcag.textoNormal,
+          );
+          cumple(
+            'exito (texto) / ${s.key}',
+            c.exito.fondo,
+            s.value,
+            Wcag.textoNormal,
+          );
+          cumple(
+            'alerta (texto) / ${s.key}',
+            c.alerta.fondo,
+            s.value,
+            Wcag.textoNormal,
+          );
+          cumple(
+            'enfasis (texto) / ${s.key}',
+            c.enfasis,
+            s.value,
+            Wcag.textoNormal,
+          );
           // El acento rojo es para elementos grandes o no textuales (F17 §6.2).
-          cumple('acento (no textual) / ${s.key}', c.acento, s.value, Wcag.noTextual);
+          cumple(
+            'acento (no textual) / ${s.key}',
+            c.acento,
+            s.value,
+            Wcag.noTextual,
+          );
         }
       });
 
       test('pares de relleno de Material', () {
         cumple('onPrimary / primary', e.onPrimary, e.primary, Wcag.textoNormal);
-        cumple('onPrimaryContainer / primaryContainer', e.onPrimaryContainer, e.primaryContainer, Wcag.textoNormal);
-        cumple('onSecondary / secondary', e.onSecondary, e.secondary, Wcag.textoNormal);
-        cumple('onSecondaryContainer / secondaryContainer', e.onSecondaryContainer, e.secondaryContainer, Wcag.textoNormal);
-        cumple('onTertiary / tertiary', e.onTertiary, e.tertiary, Wcag.textoNormal);
-        cumple('onTertiaryContainer / tertiaryContainer', e.onTertiaryContainer, e.tertiaryContainer, Wcag.textoNormal);
+        cumple(
+          'onPrimaryContainer / primaryContainer',
+          e.onPrimaryContainer,
+          e.primaryContainer,
+          Wcag.textoNormal,
+        );
+        cumple(
+          'onSecondary / secondary',
+          e.onSecondary,
+          e.secondary,
+          Wcag.textoNormal,
+        );
+        cumple(
+          'onSecondaryContainer / secondaryContainer',
+          e.onSecondaryContainer,
+          e.secondaryContainer,
+          Wcag.textoNormal,
+        );
+        cumple(
+          'onTertiary / tertiary',
+          e.onTertiary,
+          e.tertiary,
+          Wcag.textoNormal,
+        );
+        cumple(
+          'onTertiaryContainer / tertiaryContainer',
+          e.onTertiaryContainer,
+          e.tertiaryContainer,
+          Wcag.textoNormal,
+        );
         cumple('onError / error', e.onError, e.error, Wcag.textoNormal);
-        cumple('onErrorContainer / errorContainer', e.onErrorContainer, e.errorContainer, Wcag.textoNormal);
-        cumple('onInverseSurface / inverseSurface', e.onInverseSurface, e.inverseSurface, Wcag.textoNormal);
+        cumple(
+          'onErrorContainer / errorContainer',
+          e.onErrorContainer,
+          e.errorContainer,
+          Wcag.textoNormal,
+        );
+        cumple(
+          'onInverseSurface / inverseSurface',
+          e.onInverseSurface,
+          e.inverseSurface,
+          Wcag.textoNormal,
+        );
       });
 
       test('pares propios', () {
@@ -71,9 +154,24 @@ void main() {
 
       test('componentes no textuales (1.4.11)', () {
         cumple('outline / surface', e.outline, e.surface, Wcag.noTextual);
-        cumple('serieEditada / surface', c.serieEditada, e.surface, Wcag.noTextual);
-        cumple('serieEditada / serie pendiente', c.serieEditada, c.seriePendiente.fondo, Wcag.noTextual);
-        cumple('borde de controles (outline) / tarjeta', e.outline, e.surfaceContainerLow, Wcag.noTextual);
+        cumple(
+          'serieEditada / surface',
+          c.serieEditada,
+          e.surface,
+          Wcag.noTextual,
+        );
+        cumple(
+          'serieEditada / serie pendiente',
+          c.serieEditada,
+          c.seriePendiente.fondo,
+          Wcag.noTextual,
+        );
+        cumple(
+          'borde de controles (outline) / tarjeta',
+          e.outline,
+          e.surfaceContainerLow,
+          Wcag.noTextual,
+        );
       });
     });
   }
@@ -108,14 +206,25 @@ void main() {
     test('en oscuro, #830000 y #BC0202 nunca son color de texto', () {
       final e = oscuro.colorScheme;
       final c = oscuro.extension<ColoresMaktub>()!;
-      final textos = [e.primary, e.onSurface, e.onSurfaceVariant, e.secondary, e.error, e.onPrimaryContainer, c.enfasis];
+      final textos = [
+        e.primary,
+        e.onSurface,
+        e.onSurfaceVariant,
+        e.secondary,
+        e.error,
+        e.onPrimaryContainer,
+        c.enfasis,
+      ];
       expect(textos, isNot(contains(maroon)));
       expect(textos, isNot(contains(rojoOscuro)));
     });
   });
 
-  test('contraste: negro sobre blanco es 21:1 y un color consigo mismo 1:1', () {
-    expect(contraste(Colors.black, Colors.white), closeTo(21, 0.01));
-    expect(contraste(Colors.red, Colors.red), 1);
-  });
+  test(
+    'contraste: negro sobre blanco es 21:1 y un color consigo mismo 1:1',
+    () {
+      expect(contraste(Colors.black, Colors.white), closeTo(21, 0.01));
+      expect(contraste(Colors.red, Colors.red), 1);
+    },
+  );
 }

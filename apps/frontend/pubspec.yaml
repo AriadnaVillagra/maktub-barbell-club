@@ -2,7 +2,7 @@ name: maktub_frontend
 description: App de seguimiento y diseño de planes de powerlifting de Maktub Barbell Club.
 publish_to: none
 resolution: workspace
-version: 1.7.0+8
+version: 1.7.1+9
 
 environment:
   sdk: ^3.13.3
@@ -18,7 +18,7 @@ dependencies:
   maktub_core:
     path: ../../packages/maktub_core
   maktub_ui:
-    path: ../../packages/maktub_ui
+    path: ../../packages/design-system/maktub_ui
   shared_preferences: 2.5.6
   web: 1.1.2
   web_socket_channel: 3.0.3

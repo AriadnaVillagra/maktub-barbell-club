@@ -11,6 +11,9 @@ class HttpAllClubsRepository implements AllClubsRepository {
   @override
   Future<List<Club>> allClubs() async {
     final json = await _client.get('/plataforma/clubes');
-    return [for (final c in (json['clubes'] as List? ?? const [])) Club.fromJson((c as Map).cast<String, dynamic>())];
+    return [
+      for (final c in (json['clubes'] as List? ?? const []))
+        Club.fromJson((c as Map).cast<String, dynamic>()),
+    ];
   }
 }

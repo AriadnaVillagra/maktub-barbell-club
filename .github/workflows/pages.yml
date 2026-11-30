@@ -39,7 +39,7 @@ jobs:
       - name: Tests
         run: |
           (cd packages/maktub_core && dart test)
-          (cd packages/maktub_ui && flutter test --exclude-tags golden)
+          (cd packages/design-system/maktub_ui && flutter test --exclude-tags golden)
           (cd apps/frontend && flutter test)
 
       # --base-href: Pages sirve el sitio en /<repo>/.

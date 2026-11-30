@@ -1,0 +1,35 @@
+# Issue template
+
+File: `issues/issue-NN-MM-KK-<slug>.md`
+
+```markdown
+---
+id: issue-NN-MM-KK
+title: <title>
+level: issue
+parent: <task id>
+suggested_model: <haiku|sonnet|opus>
+suggested_effort: <low|medium|high>
+---
+
+## Where
+<!-- mandatory: the files, modules or documents the change lands in. Point at them; never reproduce them -->
+
+## Must be true after
+<!-- mandatory: the checkable result -->
+
+## Constraints
+<!-- conditional: the rules and decisions that bind the change, named by file or id (development.md, ADR-019) -->
+
+## Closed decisions
+<!-- conditional: decisions already taken that the executor must not reopen -->
+
+## Done means
+<!-- mandatory: what the executor shows when it finishes (the project's validation, output, acceptance shown) -->
+```
+
+Rules:
+
+- Carry only what cannot be read off the material it changes.
+- An issue never creates a commit on the plan branch; it contributes to its task's commit.
+- The suggested model and effort follow the table in WorkArtifacts.md. They are a starting point for the executor, not a binding assignment.

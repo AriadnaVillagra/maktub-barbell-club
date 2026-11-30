@@ -456,6 +456,8 @@ class _SessionBodyState extends ConsumerState<_SessionBody> {
               _BlockPreview(block: block, names: data.exerciseNames)
           else
             SessionLoadsView(
+              // Keeps the sets (and a tap still being written) when a badge above appears or goes.
+              key: const Key('session-loads'),
               data: data,
               live: live,
               week: week,
