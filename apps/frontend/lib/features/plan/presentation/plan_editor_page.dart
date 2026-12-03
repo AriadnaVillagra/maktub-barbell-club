@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:maktub_core/maktub_core.dart';
 import 'package:maktub_ui/maktub_ui.dart';
 
-import '../../access/presentation/providers.dart' show meProvider, planAccessProvider;
+import '../../access/presentation/providers.dart'
+    show meProvider, planAccessProvider;
 import '../../catalogo/presentation/catalog_admin_widgets.dart'
     show asyncView, confirmAction, showApiError, showNotice;
 import '../../catalogo/presentation/exercise_picker.dart';
@@ -89,12 +90,17 @@ class PlanEditorPage extends ConsumerWidget {
     // Exercises the save made weighted in the catalog: said in passing, nothing to do about it.
     ref.listen(planSaveProvider(planId), (before, after) {
       if (after.justSaved && before?.justSaved != true) {
-        for (final notice in gainedLoadNotices(after.gainedLoad, after.loadFailed)) {
+        for (final notice in gainedLoadNotices(
+          after.gainedLoad,
+          after.loadFailed,
+        )) {
           showNotice(context, notice);
         }
       }
     });
-    final access = value.hasValue ? ref.watch(planAccessProvider)(value.requireValue.base) : null;
+    final access = value.hasValue
+        ? ref.watch(planAccessProvider)(value.requireValue.base)
+        : null;
     return PopScope(
       canPop: !dirty,
       onPopInvokedWithResult: (didPop, _) async {
@@ -135,9 +141,14 @@ class PlanEditorPage extends ConsumerWidget {
             if (access?.manage ?? false)
               IconButton(
                 key: const Key('plan-delete'),
-                icon: Icon(Icons.delete_outline, color: saving ? null : context.esquema.error),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: saving ? null : context.esquema.error,
+                ),
                 tooltip: 'Eliminar plan',
-                onPressed: saving ? null : () => _delete(context, ref, value.requireValue.base),
+                onPressed: saving
+                    ? null
+                    : () => _delete(context, ref, value.requireValue.base),
               ),
             if (access?.edit ?? false)
               Padding(
@@ -186,136 +197,127 @@ class _Editor extends ConsumerWidget {
     return _ReadOnlyScope(
       readOnly: readOnly,
       child: ListView(
-      padding: const EdgeInsets.all(Espacio.l),
-      children: [
-        if (readOnly) ...[
-          Text(
-            'Este plan es de otro coach y está compartido solo para ver. Podés asignarlo, o copiarlo como plan '
-            'nuevo para cambiarlo.',
-            key: const Key('plan-read-only'),
-            style: context.textos.bodyMedium?.copyWith(
-              color: context.esquema.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: Espacio.l),
-        ],
-        _PublishStatus(planId: planId, draft: draft),
-        const SizedBox(height: Espacio.l),
-        if (publish.problems.isNotEmpty) ...[
-          ListaDeProblemas(
-            key: const Key('plan-publish-problems'),
-            titulo: publish.title ?? 'No se publicó el plan.',
-            problemas: [
-              for (final p in publish.problems)
-                ProblemaMaktub(p.message, ubicacion: p.location),
-            ],
-          ),
-          const SizedBox(height: Espacio.l),
-        ] else if (publish.error != null) ...[
-          ListaDeProblemas(
-            key: const Key('plan-publish-error'),
-            titulo: 'No se publicó el plan.',
-            problemas: [ProblemaMaktub(publish.error!)],
-          ),
-          const SizedBox(height: Espacio.l),
-        ],
-        if (save.problems.isNotEmpty) ...[
-          ListaDeProblemas(
-            key: const Key('plan-problems'),
-            titulo: save.title ?? 'No se guardó el plan.',
-            problemas: [
-              for (final p in save.problems)
-                ProblemaMaktub(p.message, ubicacion: p.location),
-            ],
-          ),
-          const SizedBox(height: Espacio.l),
-        ] else if (save.error != null) ...[
-          ListaDeProblemas(
-            key: const Key('plan-save-error'),
-            titulo: 'No se guardó el plan.',
-            problemas: [ProblemaMaktub(save.error!)],
-          ),
-          const SizedBox(height: Espacio.l),
-        ] else if (save.justSaved && !draft.isDirty) ...[
-          Text(
-            'Plan guardado · id ${draft.base.id}',
-            key: const Key('plan-saved'),
-            style: context.textos.labelLarge,
-          ),
-          const SizedBox(height: Espacio.l),
-        ],
-        const SizedBox(height: Espacio.xl),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Modelos de semana',
-                style: context.textos.titleMedium,
+        padding: const EdgeInsets.all(Espacio.l),
+        children: [
+          if (readOnly) ...[
+            Text(
+              'Este plan es de otro coach y está compartido solo para ver. Podés asignarlo, o copiarlo como plan ',
+              key: const Key('plan-read-only'),
+              style: context.textos.bodyMedium?.copyWith(
+                color: context.esquema.onSurfaceVariant,
               ),
             ),
-            // Like a folder's views (Ari): every day in full, or one row per day with its blocks as tags.
-            SegmentedButton<ModelsView>(
-              key: const Key('models-view'),
-              showSelectedIcon: false,
-              style: const ButtonStyle(visualDensity: VisualDensity.compact),
-              // On a phone the labels only fit without icons, like the calendar views.
-              segments: [
-                ButtonSegment(
-                  value: ModelsView.detailed,
-                  icon: phone ? null : const Icon(Icons.view_agenda_outlined),
-                  label: const Text('Detallada'),
-                ),
-                ButtonSegment(
-                  value: ModelsView.compact,
-                  icon: phone ? null : const Icon(Icons.view_headline),
-                  label: const Text('Compacta'),
-                ),
-              ],
-              selected: {modelsView},
-              onSelectionChanged: (v) =>
-                  ref.read(modelsViewProvider.notifier).choose(v.first),
-            ),
+            const SizedBox(height: Espacio.l),
           ],
-        ),
-        const SizedBox(height: Espacio.s),
-        if (draft.weekModels.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: Espacio.m),
-            child: Text(
-              'Todavía no hay modelos de semana.',
-              key: Key('models-empty'),
+          _PublishStatus(planId: planId, draft: draft),
+          const SizedBox(height: Espacio.l),
+          if (publish.problems.isNotEmpty || publish.error != null) ...[
+            ListaDeProblemas(
+              key: const Key('plan-publish-problems'),
+              titulo: publish.title ?? 'No se publicó el plan.',
+              problemas: publish.problems.isNotEmpty
+                  ? [
+                      for (final p in publish.problems)
+                        ProblemaMaktub(p.message, ubicacion: p.location),
+                    ]
+                  : [ProblemaMaktub(publish.error!)],
             ),
-          ),
-        for (final model in draft.weekModels)
-          RevealOnAdd(
-            target: 'model-${model.id}',
-            child: _ModelCard(
-              key: Key('model-${model.id}'),
-              model: model,
-              draft: draft,
-              editor: editor,
-              compact: modelsView == ModelsView.compact,
+            const SizedBox(height: Espacio.l),
+          ],
+
+          if (save.problems.isNotEmpty || save.error != null) ...[
+            ListaDeProblemas(
+              key: const Key('plan-problems'),
+              titulo: save.title ?? 'No se guardó el plan.',
+              problemas: save.problems.isNotEmpty
+                  ? [
+                      for (final p in save.problems)
+                        ProblemaMaktub(p.message, ubicacion: p.location),
+                    ]
+                  : [ProblemaMaktub(save.error!)],
             ),
+            const SizedBox(height: Espacio.l),
+          ],
+          if (save.justSaved && !draft.isDirty) ...[
+            Text(
+              'Plan guardado · id ${draft.base.id}',
+              key: const Key('plan-saved'),
+              style: context.textos.labelLarge,
+            ),
+            const SizedBox(height: Espacio.l),
+          ],
+          const SizedBox(height: Espacio.xl),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Modelos de semana',
+                  style: context.textos.titleMedium,
+                ),
+              ),
+              // Like a folder's views (Ari): every day in full, or one row per day with its blocks as tags.
+              SegmentedButton<ModelsView>(
+                key: const Key('models-view'),
+                showSelectedIcon: false,
+                style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                // On a phone the labels only fit without icons, like the calendar views.
+                segments: [
+                  ButtonSegment(
+                    value: ModelsView.detailed,
+                    icon: phone ? null : const Icon(Icons.view_agenda_outlined),
+                    label: const Text('Detallada'),
+                  ),
+                  ButtonSegment(
+                    value: ModelsView.compact,
+                    icon: phone ? null : const Icon(Icons.view_headline),
+                    label: const Text('Compacta'),
+                  ),
+                ],
+                selected: {modelsView},
+                onSelectionChanged: (v) =>
+                    ref.read(modelsViewProvider.notifier).choose(v.first),
+              ),
+            ],
           ),
-        const SizedBox(height: Espacio.s),
-        if (!readOnly)
-          Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            key: const Key('model-add'),
-            icon: const Icon(Icons.add),
-            label: const Text('Agregar modelo'),
-            onPressed: () async {
-              final name = await askPlanName(
-                context,
-                title: 'Nuevo modelo de semana',
-                initial: draft.suggestedModelName,
-              );
-              if (name != null) editor.addModel(name);
-            },
-          ),
-        ),
-      ],
+          const SizedBox(height: Espacio.s),
+          if (draft.weekModels.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: Espacio.m),
+              child: Text(
+                'Todavía no hay modelos de semana.',
+                key: Key('models-empty'),
+              ),
+            ),
+          for (final model in draft.weekModels)
+            RevealOnAdd(
+              target: 'model-${model.id}',
+              child: _ModelCard(
+                key: Key('model-${model.id}'),
+                model: model,
+                draft: draft,
+                editor: editor,
+                compact: modelsView == ModelsView.compact,
+              ),
+            ),
+          const SizedBox(height: Espacio.s),
+          if (!readOnly)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: const Key('model-add'),
+                icon: const Icon(Icons.add),
+                label: const Text('Agregar modelo'),
+                onPressed: () async {
+                  final name = await askPlanName(
+                    context,
+                    title: 'Nuevo modelo de semana',
+                    initial: draft.suggestedModelName,
+                  );
+                  if (name != null) editor.addModel(name);
+                },
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -348,7 +350,10 @@ class _PublishStatusState extends ConsumerState<_PublishStatus> {
     final publishable = ref.watch(planPublishableProvider(planId));
     final block = ref.watch(planPublishBlockProvider(planId));
     // Right after saving an unfinished plan, the save notice already lists what is missing.
-    final listedBySave = ref.watch(planSaveProvider(planId)).problems.isNotEmpty;
+    final listedBySave = ref
+        .watch(planSaveProvider(planId))
+        .problems
+        .isNotEmpty;
     final (label, detail) = switch (plan.published) {
       null => ('Borrador', 'Los atletas todavía no ven este plan.'),
       _ when plan.hasUnpublishedChanges => (
@@ -452,22 +457,22 @@ class _PublishStatusState extends ConsumerState<_PublishStatus> {
                     ),
                   ),
                   if (access.edit) ...[
-                  const SizedBox(width: Espacio.m),
-                  FilledButton.icon(
-                    key: const Key('plan-publish'),
-                    icon: publishing
-                        ? const SizedBox.square(
-                            dimension: Espacio.l,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.publish_outlined),
-                    label: const Text('Publicar'),
-                    onPressed: publishable && !publishing
-                        ? () => ref
-                              .read(planPublishProvider(planId).notifier)
-                              .publish()
-                        : null,
-                  ),
+                    const SizedBox(width: Espacio.m),
+                    FilledButton.icon(
+                      key: const Key('plan-publish'),
+                      icon: publishing
+                          ? const SizedBox.square(
+                              dimension: Espacio.l,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.publish_outlined),
+                      label: const Text('Publicar'),
+                      onPressed: publishable && !publishing
+                          ? () => ref
+                                .read(planPublishProvider(planId).notifier)
+                                .publish()
+                          : null,
+                    ),
                   ],
                 ],
               ),
@@ -504,7 +509,10 @@ class _PublishStatusState extends ConsumerState<_PublishStatus> {
               // Where the plans list shows it. A history plan is always past, so it has no choice.
               if (plan.type != PlanType.history && !access.edit) ...[
                 const SizedBox(height: Espacio.xs),
-                Text(draft.past ? 'Pasado' : 'Activo', style: context.textos.bodyLarge),
+                Text(
+                  draft.past ? 'Pasado' : 'Activo',
+                  style: context.textos.bodyLarge,
+                ),
               ] else if (plan.type != PlanType.history) ...[
                 const SizedBox(height: Espacio.m),
                 SegmentedButton<bool>(
@@ -527,9 +535,18 @@ class _PublishStatusState extends ConsumerState<_PublishStatus> {
                   key: const Key('plan-visibility'),
                   showSelectedIcon: false,
                   segments: const [
-                    ButtonSegment(value: PlanVisibility.private, label: Text('Privado')),
-                    ButtonSegment(value: PlanVisibility.sharedReadOnly, label: Text('Para ver')),
-                    ButtonSegment(value: PlanVisibility.sharedEditable, label: Text('Para editar')),
+                    ButtonSegment(
+                      value: PlanVisibility.private,
+                      label: Text('Privado'),
+                    ),
+                    ButtonSegment(
+                      value: PlanVisibility.sharedReadOnly,
+                      label: Text('Para ver'),
+                    ),
+                    ButtonSegment(
+                      value: PlanVisibility.sharedEditable,
+                      label: Text('Para editar'),
+                    ),
                   ],
                   selected: {draft.visibility},
                   onSelectionChanged: (s) => editor.setVisibility(s.first),
@@ -571,7 +588,10 @@ class _PublishStatusState extends ConsumerState<_PublishStatus> {
                               .read(planAthleteChoiceProvider(planId).notifier)
                               .choose({
                                 for (final x in forWhom.athletes)
-                                  if (x.id == a.id ? on : (chosen?.contains(x.id) ?? true)) x.id,
+                                  if (x.id == a.id
+                                      ? on
+                                      : (chosen?.contains(x.id) ?? true))
+                                    x.id,
                               }),
                         ),
                     ],
@@ -609,19 +629,22 @@ class _Assignment extends StatelessWidget {
                   key: Key('assign-$w'),
                 )
               else
-              DropdownButton<String?>(
-                key: Key('assign-$w'),
-                value: draft.assignment[w],
-                items: [
-                  const DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text('Sin modelo'),
-                  ),
-                  for (final m in draft.weekModels)
-                    DropdownMenuItem<String?>(value: m.id, child: Text(m.name)),
-                ],
-                onChanged: (id) => onAssign(w, id),
-              ),
+                DropdownButton<String?>(
+                  key: Key('assign-$w'),
+                  value: draft.assignment[w],
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('Sin modelo'),
+                    ),
+                    for (final m in draft.weekModels)
+                      DropdownMenuItem<String?>(
+                        value: m.id,
+                        child: Text(m.name),
+                      ),
+                  ],
+                  onChanged: (id) => onAssign(w, id),
+                ),
             ],
           ),
       ],
@@ -664,69 +687,69 @@ class _ModelCard extends StatelessWidget {
                   ),
                 ),
                 if (!readOnly) ...[
-                const SizedBox(width: Espacio.s),
-                Flexible(
-                  child: TextButton.icon(
-                    key: Key('day-add-$id'),
-                    icon: const Icon(Icons.add),
-                    label: Text(
-                      draft.canAddDay(id)
-                          ? 'Agregar día'
-                          : 'Máximo $maxDaysPerWeek días',
-                      overflow: TextOverflow.ellipsis,
+                  const SizedBox(width: Espacio.s),
+                  Flexible(
+                    child: TextButton.icon(
+                      key: Key('day-add-$id'),
+                      icon: const Icon(Icons.add),
+                      label: Text(
+                        draft.canAddDay(id)
+                            ? 'Agregar día'
+                            : 'Máximo $maxDaysPerWeek días',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onPressed: draft.canAddDay(id)
+                          ? () => editor.addDay(id)
+                          : null,
                     ),
-                    onPressed: draft.canAddDay(id)
-                        ? () => editor.addDay(id)
-                        : null,
                   ),
-                ),
-                const Spacer(),
-                // Rename, copy and remove in a menu, so the header fits on a phone.
-                PopupMenuButton<String>(
-                  key: Key('model-menu-$id'),
-                  tooltip: 'Opciones del modelo',
-                  onSelected: (action) async {
-                    switch (action) {
-                      case 'rename':
-                        final name = await askPlanName(
-                          context,
-                          title: 'Renombrar modelo',
-                          initial: model.name,
-                        );
-                        if (name != null) editor.renameModel(id, name);
-                      case 'copy':
-                        editor.copyModel(id);
-                      case 'remove':
-                        editor.removeModel(id);
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                      key: Key('model-rename-$id'),
-                      value: 'rename',
-                      child: const ListTile(
-                        leading: Icon(Icons.edit_outlined),
-                        title: Text('Renombrar'),
+                  const Spacer(),
+                  // Rename, copy and remove in a menu, so the header fits on a phone.
+                  PopupMenuButton<String>(
+                    key: Key('model-menu-$id'),
+                    tooltip: 'Opciones del modelo',
+                    onSelected: (action) async {
+                      switch (action) {
+                        case 'rename':
+                          final name = await askPlanName(
+                            context,
+                            title: 'Renombrar modelo',
+                            initial: model.name,
+                          );
+                          if (name != null) editor.renameModel(id, name);
+                        case 'copy':
+                          editor.copyModel(id);
+                        case 'remove':
+                          editor.removeModel(id);
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        key: Key('model-rename-$id'),
+                        value: 'rename',
+                        child: const ListTile(
+                          leading: Icon(Icons.edit_outlined),
+                          title: Text('Renombrar'),
+                        ),
                       ),
-                    ),
-                    PopupMenuItem(
-                      key: Key('model-copy-$id'),
-                      value: 'copy',
-                      child: const ListTile(
-                        leading: Icon(Icons.copy_outlined),
-                        title: Text('Copiar modelo'),
+                      PopupMenuItem(
+                        key: Key('model-copy-$id'),
+                        value: 'copy',
+                        child: const ListTile(
+                          leading: Icon(Icons.copy_outlined),
+                          title: Text('Copiar modelo'),
+                        ),
                       ),
-                    ),
-                    PopupMenuItem(
-                      key: Key('model-remove-$id'),
-                      value: 'remove',
-                      child: const ListTile(
-                        leading: Icon(Icons.delete_outline),
-                        title: Text('Quitar modelo'),
+                      PopupMenuItem(
+                        key: Key('model-remove-$id'),
+                        value: 'remove',
+                        child: const ListTile(
+                          leading: Icon(Icons.delete_outline),
+                          title: Text('Quitar modelo'),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 ],
               ],
             ),
@@ -839,52 +862,55 @@ class _DayTileState extends ConsumerState<_DayTile> {
                         ),
                 )
               : null,
-          trailing: readOnly ? null : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                key: Key('day-copy-$modelId-$index'),
-                icon: const Icon(Icons.copy_outlined),
-                tooltip: 'Duplicar día en otro modelo',
-                onPressed: draft.weekModels.length < 2
-                    ? null
-                    : () async {
-                        final target = await showDialog<String>(
-                          context: context,
-                          builder: (context) => SimpleDialog(
-                            title: const Text('Duplicar día en'),
-                            children: [
-                              for (final m in draft.weekModels)
-                                if (m.id != modelId)
-                                  SimpleDialogOption(
-                                    key: Key('day-copy-to-${m.id}'),
-                                    onPressed: draft.canAddDay(m.id)
-                                        ? () => Navigator.pop(context, m.id)
-                                        : null,
-                                    child: Text(
-                                      draft.canAddDay(m.id)
-                                          ? 'Modelo ${m.name}'
-                                          : 'Modelo ${m.name} (ya tiene 7 días)',
-                                    ),
-                                  ),
-                            ],
-                          ),
-                        );
-                        if (target != null) {
-                          editor.copyDayTo(modelId, index, target);
-                        }
-                      },
-              ),
-              IconButton(
-                key: Key('day-remove-$modelId-$index'),
-                icon: const Icon(Icons.delete_outline),
-                tooltip: 'Quitar día',
-                onPressed: draft.canRemoveDay(modelId)
-                    ? () => editor.removeDay(modelId, index)
-                    : null,
-              ),
-            ],
-          ),
+          trailing: readOnly
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: Key('day-copy-$modelId-$index'),
+                      icon: const Icon(Icons.copy_outlined),
+                      tooltip: 'Duplicar día en otro modelo',
+                      onPressed: draft.weekModels.length < 2
+                          ? null
+                          : () async {
+                              final target = await showDialog<String>(
+                                context: context,
+                                builder: (context) => SimpleDialog(
+                                  title: const Text('Duplicar día en'),
+                                  children: [
+                                    for (final m in draft.weekModels)
+                                      if (m.id != modelId)
+                                        SimpleDialogOption(
+                                          key: Key('day-copy-to-${m.id}'),
+                                          onPressed: draft.canAddDay(m.id)
+                                              ? () =>
+                                                    Navigator.pop(context, m.id)
+                                              : null,
+                                          child: Text(
+                                            draft.canAddDay(m.id)
+                                                ? 'Modelo ${m.name}'
+                                                : 'Modelo ${m.name} (ya tiene 7 días)',
+                                          ),
+                                        ),
+                                  ],
+                                ),
+                              );
+                              if (target != null) {
+                                editor.copyDayTo(modelId, index, target);
+                              }
+                            },
+                    ),
+                    IconButton(
+                      key: Key('day-remove-$modelId-$index'),
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: 'Quitar día',
+                      onPressed: draft.canRemoveDay(modelId)
+                          ? () => editor.removeDay(modelId, index)
+                          : null,
+                    ),
+                  ],
+                ),
         ),
         if (!collapsed)
           Padding(
@@ -926,25 +952,25 @@ class _DayTileState extends ConsumerState<_DayTile> {
                   ],
                 ),
                 if (!readOnly)
-                TextButton.icon(
-                  key: Key('block-add-$modelId-$index'),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Agregar bloque'),
-                  onPressed: () async {
-                    final fields = await askBlock(context);
-                    if (fields == null) return;
-                    editor.addBlock(
-                      modelId,
-                      index,
-                      PlanBlock(
-                        name: fields.name,
-                        categoryId: fields.categoryId,
-                        timerId: fields.timerId,
-                        note: fields.note,
-                      ),
-                    );
-                  },
-                ),
+                  TextButton.icon(
+                    key: Key('block-add-$modelId-$index'),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Agregar bloque'),
+                    onPressed: () async {
+                      final fields = await askBlock(context);
+                      if (fields == null) return;
+                      editor.addBlock(
+                        modelId,
+                        index,
+                        PlanBlock(
+                          name: fields.name,
+                          categoryId: fields.categoryId,
+                          timerId: fields.timerId,
+                          note: fields.note,
+                        ),
+                      );
+                    },
+                  ),
               ],
             ),
           ),
@@ -996,17 +1022,28 @@ class _BlockTile extends ConsumerWidget {
   /// Whether the dialog offers % and kg on [exercise] even if it is not weighted: only to who can make it weighted in
   /// the catalog when the plan is saved ([exercisesGainingLoad]).
   bool _offersLoad(WidgetRef ref, Exercise? exercise) =>
-      exercise != null && (ref.read(meProvider).value?.canWriteCatalog(exercise) ?? false);
+      exercise != null &&
+      (ref.read(meProvider).value?.canWriteCatalog(exercise) ?? false);
 
-  Future<PrescriptionAthletes> _loadBasis(WidgetRef ref, Exercise? exercise) async {
+  Future<PrescriptionAthletes> _loadBasis(
+    WidgetRef ref,
+    Exercise? exercise,
+  ) async {
     if (exercise == null) return const PrescriptionAthletes();
     try {
       final plan = await ref.read(planAthletesProvider(editor.planId).future);
       final exercises = await ref.read(catalogExercisesProvider.future);
-      final rmId = rmExerciseIdFor(exercise, {for (final e in exercises) e.id: e});
+      final rmId = rmExerciseIdFor(exercise, {
+        for (final e in exercises) e.id: e,
+      });
       final equipo = await ref.read(clubTeamProvider.future);
       final bases = athleteBases(plan.athletes, rmId, hoy());
-      if (plan.assigned) return PrescriptionAthletes(athletes: bases, equipo: equipo, assigned: true);
+      if (plan.assigned)
+        return PrescriptionAthletes(
+          athletes: bases,
+          equipo: equipo,
+          assigned: true,
+        );
       final chosen = ref.read(planAthleteChoiceProvider(editor.planId));
       return PrescriptionAthletes(
         athletes: [
@@ -1147,24 +1184,26 @@ class _BlockTile extends ConsumerWidget {
                   Text(block.note!, key: Key('block-note-$keyPrefix-$index')),
               ],
             ),
-      onTap: readOnly ? null : () async {
-        final fields = await askBlock(context, initial: block);
-        if (fields == null) return;
-        editor.updateBlock(
-          modelId,
-          day,
-          index,
-          (b) => PlanBlock(
-            name: fields.name,
-            categoryId: fields.categoryId,
-            executionMode: b.executionMode,
-            athleteMode: b.athleteMode,
-            timerId: fields.timerId,
-            note: fields.note,
-            prescriptions: b.prescriptions,
-          ),
-        );
-      },
+      onTap: readOnly
+          ? null
+          : () async {
+              final fields = await askBlock(context, initial: block);
+              if (fields == null) return;
+              editor.updateBlock(
+                modelId,
+                day,
+                index,
+                (b) => PlanBlock(
+                  name: fields.name,
+                  categoryId: fields.categoryId,
+                  executionMode: b.executionMode,
+                  athleteMode: b.athleteMode,
+                  timerId: fields.timerId,
+                  note: fields.note,
+                  prescriptions: b.prescriptions,
+                ),
+              );
+            },
       trailing: readOnly
           ? (block.categoryId == wodCategoryId
                 ? null
@@ -1174,42 +1213,46 @@ class _BlockTile extends ConsumerWidget {
                     style: context.textos.labelLarge,
                   ))
           : Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: Espacio.s,
-        children: [
-          // The athlete mode (simultaneous or by turns) is chosen live in the guided mode, not here; the
-          // block keeps the one it has.
-          if (block.categoryId != wodCategoryId)
-            SegmentedButton<ExecutionMode>(
-              key: Key('block-execution-$keyPrefix-$index'),
-              showSelectedIcon: false,
-              style: const ButtonStyle(visualDensity: VisualDensity.compact),
-              // On a phone only the icons fit next to the name; the tooltip says which is which.
-              segments: [
-                ButtonSegment(
-                  value: ExecutionMode.sequential,
-                  icon: narrow ? const Icon(Icons.format_list_numbered) : null,
-                  tooltip: narrow ? 'Secuencial' : null,
-                  label: narrow ? null : const Text('Secuencial'),
-                ),
-                ButtonSegment(
-                  value: ExecutionMode.circuit,
-                  icon: narrow ? const Icon(Icons.repeat) : null,
-                  tooltip: narrow ? 'Circuito' : null,
-                  label: narrow ? null : const Text('Circuito'),
+              mainAxisSize: MainAxisSize.min,
+              spacing: Espacio.s,
+              children: [
+                // The athlete mode (simultaneous or by turns) is chosen live in the guided mode, not here; the
+                // block keeps the one it has.
+                if (block.categoryId != wodCategoryId)
+                  SegmentedButton<ExecutionMode>(
+                    key: Key('block-execution-$keyPrefix-$index'),
+                    showSelectedIcon: false,
+                    style: const ButtonStyle(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    // On a phone only the icons fit next to the name; the tooltip says which is which.
+                    segments: [
+                      ButtonSegment(
+                        value: ExecutionMode.sequential,
+                        icon: narrow
+                            ? const Icon(Icons.format_list_numbered)
+                            : null,
+                        tooltip: narrow ? 'Secuencial' : null,
+                        label: narrow ? null : const Text('Secuencial'),
+                      ),
+                      ButtonSegment(
+                        value: ExecutionMode.circuit,
+                        icon: narrow ? const Icon(Icons.repeat) : null,
+                        tooltip: narrow ? 'Circuito' : null,
+                        label: narrow ? null : const Text('Circuito'),
+                      ),
+                    ],
+                    selected: {block.executionMode},
+                    onSelectionChanged: (s) => _setModes(execution: s.first),
+                  ),
+                IconButton(
+                  key: Key('block-remove-$keyPrefix-$index'),
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: 'Quitar bloque',
+                  onPressed: () => editor.removeBlock(modelId, day, index),
                 ),
               ],
-              selected: {block.executionMode},
-              onSelectionChanged: (s) => _setModes(execution: s.first),
             ),
-          IconButton(
-            key: Key('block-remove-$keyPrefix-$index'),
-            icon: const Icon(Icons.delete_outline),
-            tooltip: 'Quitar bloque',
-            onPressed: () => editor.removeBlock(modelId, day, index),
-          ),
-        ],
-      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1228,10 +1271,15 @@ class _BlockTile extends ConsumerWidget {
                     key: Key('prescription-$keyPrefix-$index-$p'),
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    onTap: readOnly ? null : () => _editPrescription(context, ref, p,
-                      prescription,
-                      exerciseOf(prescription.exerciseId),
-                    ),
+                    onTap: readOnly
+                        ? null
+                        : () => _editPrescription(
+                            context,
+                            ref,
+                            p,
+                            prescription,
+                            exerciseOf(prescription.exerciseId),
+                          ),
                     title: Row(
                       spacing: Espacio.l,
                       children: [
@@ -1251,23 +1299,31 @@ class _BlockTile extends ConsumerWidget {
                         if (prescription.note != null) prescription.note!,
                       ].join(' · '),
                     ),
-                    trailing: readOnly ? null : IconButton(
-                      key: Key('prescription-remove-$keyPrefix-$index-$p'),
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Quitar ejercicio',
-                      onPressed: () =>
-                          editor.removePrescription(modelId, day, index, p),
-                    ),
+                    trailing: readOnly
+                        ? null
+                        : IconButton(
+                            key: Key(
+                              'prescription-remove-$keyPrefix-$index-$p',
+                            ),
+                            icon: const Icon(Icons.delete_outline),
+                            tooltip: 'Quitar ejercicio',
+                            onPressed: () => editor.removePrescription(
+                              modelId,
+                              day,
+                              index,
+                              p,
+                            ),
+                          ),
                   ),
                 ),
               ],
               if (!readOnly)
-              TextButton.icon(
-                key: Key('prescription-add-$keyPrefix-$index'),
-                icon: const Icon(Icons.add),
-                label: const Text('Agregar ejercicio'),
-                onPressed: () => _addExercise(context, ref),
-              ),
+                TextButton.icon(
+                  key: Key('prescription-add-$keyPrefix-$index'),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Agregar ejercicio'),
+                  onPressed: () => _addExercise(context, ref),
+                ),
               if (block.categoryId == wodCategoryId && !readOnly)
                 TextButton.icon(
                   key: Key('wod-add-$keyPrefix-$index'),
@@ -1291,7 +1347,8 @@ class _ReadOnlyScope extends InheritedWidget {
   final bool readOnly;
 
   static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_ReadOnlyScope>()?.readOnly ?? false;
+      context.dependOnInheritedWidgetOfExactType<_ReadOnlyScope>()?.readOnly ??
+      false;
 
   @override
   bool updateShouldNotify(_ReadOnlyScope old) => old.readOnly != readOnly;
