@@ -23,10 +23,11 @@
 - Cuando una tarea modifique requisitos, arquitectura, decisiones técnicas o estado de implementación, actualiza los documentos correspondientes que indica el `CLAUDE.md` del proyecto.
 - Registra los problemas técnicos relevantes y sus soluciones verificadas en el documento de troubleshooting del proyecto. No registres hipótesis como soluciones verificadas.
 - Antes de aplicar una solución documentada, comprueba que corresponde al problema actual y al estado del entorno.
+- Elimina de troubleshooting las entradas que ya no hace falta conservar: la causa se corrigió en el código, quedó cubierta por una regla o el problema ya no puede ocurrir.
 
 ## Al finalizar
 
-- Ejecuta los tests y validaciones correspondientes antes de dar una tarea por terminada.
+- Antes de dar una tarea por terminada, ejecuta las verificaciones que define el `CLAUDE.md` del proyecto (typecheck, lint, análisis estático, tests).
 - Si una validación falla, intenta corregir los problemas derivados de tus cambios. Consulta si el problema parece ajeno a ellos.
 - No afirmes que una operación o validación se completó sin haber verificado su resultado. Nunca presentes trabajo planificado, intentado o no verificado como completado.
 - Informa la confianza alcanzada en porcentaje y qué la limita: lo que no se verificó o quedó como supuesto.
@@ -38,4 +39,5 @@
 - La memoria guarda solo lo que no está en el repositorio. Antes de guardar algo, comprueba que no lo digan ya las reglas, el `CLAUDE.md` del proyecto o su documentación.
 - Una instrucción permanente sobre cómo trabajar se propone como regla del proyecto, no como memoria. Solo se guarda en memoria si la desarrolladora no la quiere como regla.
 - El estado del trabajo (ramas, tareas, pendientes) vive en el tracker y en los documentos del plan, no en la memoria.
+- Los recordatorios para la próxima sesión van en `.claude/REMINDERS.md` (no versionado), uno por línea y breves, no en la memoria. Un hook los muestra al iniciar la sesión: recuérdalos una vez y elimina cada uno ya recordado. Si el archivo queda vacío, déjalo vacío.
 - Al cerrar un plan, revisa la memoria del proyecto y propone borrar lo que quedó cubierto por las reglas o la documentación, o ya no es cierto.

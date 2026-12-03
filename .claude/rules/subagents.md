@@ -1,5 +1,6 @@
 # Subagentes
 
+- Elige el modelo más barato que haga bien el trabajo: el más chico para búsquedas y tareas mecánicas, el intermedio para implementar y el mayor para diseño, arquitectura y revisión.
 - Los subagentes trabajan en la rama actual o, cuando conviene aislarlos (por ejemplo, para ejecutar issues en paralelo), en un worktree propio.
 - Dentro de su worktree, un subagente puede hacer commits sin pedir autorización. Las reglas de commits de `version-control.md` se aplican a la rama de trabajo, no al worktree.
 - Los commits del worktree se integran a la rama de trabajo con `git cherry-pick --no-commit` y forman parte del único commit de la task, que sigue las reglas de `version-control.md`.

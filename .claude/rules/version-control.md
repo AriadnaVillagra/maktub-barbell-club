@@ -1,7 +1,7 @@
 # Control de versiones
 
-- Antes de comenzar, comprueba la rama actual y el estado del repositorio.
-- Crea una rama nueva por cada tarea que implique modificaciones. Cuando el trabajo sigue el workflow, la rama es una por plan y se llama igual que el plan. La rama se crea siempre desde `main`, incluso si el trabajo depende de otra rama sin mergear; en ese caso, avisa y deja que la desarrolladora decida.
+- Antes de comenzar, comprueba la rama actual y el estado del repositorio. Si la rama no corresponde a la tarea (por ejemplo, ya está mergeada), detente antes de escribir nada, incluidos los documentos del plan, y propón pasar a `main` o a la rama de la tarea.
+- Cada tarea que implique modificaciones va en su propia rama, pero nunca crees una rama sin autorización: propón el nombre y espera la aprobación. Cuando el trabajo sigue el workflow, la rama es una por plan y se llama igual que el plan. La rama sale siempre de `main`, salvo que la desarrolladora indique otra, incluso si el trabajo depende de otra rama sin mergear; en ese caso, avisa y deja que la desarrolladora decida.
 - Si la tarea ya tiene una rama creada, continúa trabajando en ella siempre que corresponda a esa tarea.
 - Puedes ejecutar libremente comandos de consulta (`status`, `log`, `diff`, `branch`, `fetch`).
 - `main` pertenece a la desarrolladora: no hagas commits en `main` ni ejecutes comandos que lo modifiquen.

@@ -30,3 +30,4 @@ docs/planillas/
 
 # Config real del script de alta (emails reales, repo publico)
 apps/backend/tool/alta.local.json
+.claude/REMINDERS.md
