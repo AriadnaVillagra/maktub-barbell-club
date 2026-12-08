@@ -12,6 +12,7 @@ import '../domain/set_write.dart';
 import 'guided_more_actions.dart';
 import 'guided_page.dart';
 import 'providers.dart';
+import 'session_notes.dart';
 import 'session_page.dart';
 import 'session_set_dialogs.dart';
 import 'session_timers.dart';
@@ -108,6 +109,7 @@ class GuidedStepView extends ConsumerWidget {
           key: const Key('guided-exercise'),
           style: context.textos.titleLarge,
         ),
+        PrescriptionNote(key: const Key('guided-exercise-note'), prescription: prescription),
         Text(
           [
             'Serie ${step.set + 1} de $total',
@@ -172,8 +174,42 @@ class GuidedStepView extends ConsumerWidget {
           key: const Key('guided-next'),
           style: context.textos.bodyMedium,
         ),
+        if (live.session.note case final note? when note.isNotEmpty)
+          Text(
+            'Nota de la sesión: $note',
+            key: const Key('guided-session-note'),
+            style: context.textos.bodyMedium,
+          ),
         GuidedMoreActionsButton(
           actions: [
+            if (prescription.exerciseId case final exerciseId?)
+              GuidedAction(
+                key: const Key('guided-exercise-note-action'),
+                icon: Icons.edit_note,
+                label: 'Nota del ejercicio',
+                onTap: () => writeGuidedExerciseNote(
+                  context,
+                  ref,
+                  data: data,
+                  live: live,
+                  blockIndex: run.blockIndex,
+                  prescriptionIndex: step.prescription,
+                  exerciseId: exerciseId,
+                  athleteIds: step.athleteIds,
+                ),
+              ),
+            GuidedAction(
+              key: const Key('guided-session-note-action'),
+              icon: Icons.sticky_note_2_outlined,
+              label: 'Nota de la sesión',
+              onTap: () => writeGuidedSessionNote(
+                context,
+                ref,
+                data: data,
+                live: live,
+                athleteId: step.athleteIds.first,
+              ),
+            ),
             // It acts on the step the pass is on, not on one shown with "Atrás".
             if (!reviewing)
               GuidedAction(
@@ -322,6 +358,9 @@ class _AthleteSetCard extends ConsumerWidget {
                   key: Key('guided-before-$athleteId'),
                   style: context.textos.bodySmall,
                 ),
+              if (recordOf(live, athleteId, blockIndex, step.prescription, 0)?.note case final note?
+                  when note.isNotEmpty)
+                Text('Nota: $note', key: Key('guided-note-$athleteId'), style: context.textos.bodySmall),
               if (notDone)
                 Text('No hace esta serie', style: context.textos.bodyMedium)
               else

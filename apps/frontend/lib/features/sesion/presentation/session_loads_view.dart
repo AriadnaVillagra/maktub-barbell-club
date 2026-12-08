@@ -11,6 +11,7 @@ import '../domain/set_write.dart';
 import '../../atletas/presentation/providers.dart' show todayProvider;
 import 'providers.dart';
 import 'session_block_card.dart';
+import 'session_notes.dart';
 import 'session_page.dart';
 import 'session_set_dialogs.dart';
 import 'session_timers.dart';
@@ -238,6 +239,10 @@ class _Blocks extends ConsumerWidget {
                   Text(
                     names[exerciseId] ?? 'Ejercicio',
                     style: context.textos.titleSmall,
+                  ),
+                  PrescriptionNote(
+                    key: Key('session-plan-note-$b-$p'),
+                    prescription: day.blocks[b].prescriptions[p],
                   ),
                   if (blockTakesAdjustment(day.blocks[b]))
                     _AdjustmentRow(

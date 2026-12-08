@@ -457,6 +457,10 @@ el registro guarda lo que se hizo.
   descanso que corresponde.
 - Una nota por ejercicio y una por sesión. "Volver a lo planificado" es por ejercicio: devuelve kilos
   y reps a lo propuesto y deja las series marcadas como estaban.
+- La nota del coach de cada prescripción se ve debajo del ejercicio en todas las pantallas de la
+  sesión, también en el modo guiado. En el modo guiado, "Más acciones" escribe la nota del ejercicio
+  (preguntando de qué atleta si el paso tiene varios) y la de la sesión; cada tarjeta muestra la nota
+  de su atleta.
 - Los temporizadores del club están siempre a mano, también desde el modo guiado.
 
 ### 5.4 Modo guiado
