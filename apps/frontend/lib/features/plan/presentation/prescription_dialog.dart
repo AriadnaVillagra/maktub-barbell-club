@@ -6,12 +6,15 @@ import 'package:maktub_ui/maktub_ui.dart';
 
 import '../../catalogo/presentation/catalog_admin_providers.dart';
 import '../domain/athlete_loads.dart';
-import '../domain/load_promotion.dart';
 import '../domain/prescription_edit.dart';
+import '../domain/prescription_metrics.dart';
+import 'cardio_set_fields.dart';
 import 'plan_labels.dart';
+import 'stretch_muscles_field.dart';
 
-/// Edits a prescription: its sets one by one (reps always; `%` if the exercise is loaded by % of RM; kg
-/// if it has a fixed load), the note, its own timer and the bar override. Returns the edited prescription,
+/// Edits a prescription: its sets one by one, with a field per metric of the exercise (reps; `%` if it is loaded by %
+/// of RM; kg if it has a fixed load; time, distance, pace, zone and calories for cardio), the muscles to stretch of a
+/// stretching exercise, the note, its own timer and the bar override. Returns the edited prescription,
 /// or null if cancelled. Nothing is validated here (E5.9 does it when saving). [inheritedTimerLabel] names
 /// what an empty timer means: the block's timer in a plan, the WoD's in the library. "Sin temporizador"
 /// ([noTimerId]) turns it off for this exercise only.
@@ -19,7 +22,7 @@ import 'plan_labels.dart';
 /// A set of an exercise loaded by % of RM is typed in % or in kg (E5.16): typing one clears the other, and each of
 /// [athletes] with an RM gets the other value worked out and frozen in the set, shown under it.
 ///
-/// [offerLoad]: an exercise that is not weighted still offers the % and kg of one loaded by % (planning, Ari
+/// [offerLoad]: an exercise that is not weighted, nor cardio or stretching, still offers the % and kg of one loaded by % (planning, Ari
 /// 2026-11-21). Left blank it stays without weight; saving the plan with a weight makes the exercise weighted.
 ///
 /// Kilos per athlete (Ari, 2026-11-21): when [athletes] are a plan's assignment of more than one athlete, a set of an
@@ -107,6 +110,11 @@ class _PrescriptionDialogState extends ConsumerState<_PrescriptionDialog> {
   }();
   late String _note = widget.initial.note ?? '';
   late String? _timerId = widget.initial.timerId;
+
+  /// The muscles to stretch; a new stretching prescription starts with the exercise's own.
+  late List<String> _muscleGroupIds = widget.initial.muscleGroupIds.isNotEmpty
+      ? widget.initial.muscleGroupIds
+      : [for (final m in widget.exercise?.muscles ?? const <MuscleShare>[]) m.groupId];
   late String _bar = widget.initial.barKg == null
       ? ''
       : formatNumber(widget.initial.barKg!);
@@ -215,8 +223,24 @@ class _PrescriptionDialogState extends ConsumerState<_PrescriptionDialog> {
 
   bool get _hasPct => switch (widget.exercise) {
     null => _sets.any((s) => s.pct != null),
-    final e => e.metrics.contains(Metric.loadPctRm) || (widget.offerLoad && !isWeighted(e)),
+    final e => e.metrics.contains(Metric.loadPctRm) || (widget.offerLoad && offersLoadTo(e)),
   };
+
+  bool get _isStretching => widget.exercise != null && isStretching(widget.exercise!);
+
+  bool get _asksReps => asksReps(widget.exercise);
+
+  List<Metric> get _cardioMetrics => switch (widget.exercise) {
+    null => const [],
+    final e => cardioMetricsOf(e),
+  };
+
+  Widget _cardioFields(int i, PlanSet set) => CardioSetFields(
+    set: set,
+    metrics: _cardioMetrics,
+    fieldKey: '$i-$_generation',
+    onChanged: (metric, value) => _setSet(i, (s) => setWithCardioTarget(s, metric, value)),
+  );
   bool get _hasKg =>
       widget.exercise?.metrics.contains(Metric.fixedLoad) ??
       _sets.any((s) => s.kg != null);
@@ -244,7 +268,7 @@ class _PrescriptionDialogState extends ConsumerState<_PrescriptionDialog> {
   /// Kilos typed for an exercise without weight go to each athlete when the plan asks for kilos per athlete.
   List<PlanSet> get _submittedSets {
     final exercise = widget.exercise;
-    final unweighted = widget.offerLoad && exercise != null && !isWeighted(exercise);
+    final unweighted = widget.offerLoad && exercise != null && offersLoadTo(exercise);
     if (_pctPerAthlete) {
       // The kilos each input shows are frozen too, even when never touched: the manual ones stay as typed.
       return [
@@ -347,6 +371,7 @@ class _PrescriptionDialogState extends ConsumerState<_PrescriptionDialog> {
       note: _note,
       timerId: _timerId,
       barKg: parseTypedNumber(_bar),
+      muscleGroupIds: _isStretching ? _muscleGroupIds : const [],
     ),
   );
 
@@ -379,6 +404,23 @@ class _PrescriptionDialogState extends ConsumerState<_PrescriptionDialog> {
     inputFormatters: formatters,
     decoration: InputDecoration(labelText: label),
     onChanged: onChanged,
+  );
+
+  /// [child] under set [i] in the same frame as its fields: the number column on the left and the delete button's
+  /// width (kept, invisible) on the right.
+  Widget _underSetRow(int i, Widget child) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const SizedBox(width: Espacio.xl),
+      Expanded(child: child),
+      Visibility(
+        visible: false,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: removeButton(i, keyed: false),
+      ),
+    ],
   );
 
   Widget removeButton(int i, {bool keyed = true}) => IconButton(
@@ -422,14 +464,17 @@ class _PrescriptionDialogState extends ConsumerState<_PrescriptionDialog> {
                       width: Espacio.xl,
                       child: Text('${i + 1}', style: context.textos.labelLarge),
                     ),
-                    _numberField(
-                      key: ValueKey('set-reps-$i-$_generation'),
-                      label: 'Reps',
-                      initial: set.reps?.toString() ?? '',
-                      formatters: [_wholeFormatter],
-                      onChanged: (t) =>
-                          _changeSet(i, reps: (_) => parseTypedReps(t)),
-                    ),
+                    if (_asksReps)
+                      _numberField(
+                        key: ValueKey('set-reps-$i-$_generation'),
+                        label: 'Reps',
+                        initial: set.reps?.toString() ?? '',
+                        formatters: [_wholeFormatter],
+                        onChanged: (t) =>
+                            _changeSet(i, reps: (_) => parseTypedReps(t)),
+                      )
+                    else
+                      Expanded(child: _cardioFields(i, set)),
                     if (_hasPct) ...[
                       const SizedBox(width: Espacio.s),
                       _numberField(
@@ -465,25 +510,15 @@ class _PrescriptionDialogState extends ConsumerState<_PrescriptionDialog> {
                     removeButton(i),
                   ],
                 ),
-                if ((_hasKg && _kgPerAthlete) || _pctPerAthlete)
-                  // Same frame as the Reps | % fields: the number column on the left and the delete button's width
-                  // (kept, invisible) on the right.
+                if (_asksReps && _cardioMetrics.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: Espacio.s),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(width: Espacio.xl),
-                        Expanded(child: _athleteKgFields(i, set)),
-                        Visibility(
-                          visible: false,
-                          maintainSize: true,
-                          maintainAnimation: true,
-                          maintainState: true,
-                          child: removeButton(i, keyed: false),
-                        ),
-                      ],
-                    ),
+                    child: _underSetRow(i, _cardioFields(i, set)),
+                  ),
+                if ((_hasKg && _kgPerAthlete) || _pctPerAthlete)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Espacio.s),
+                    child: _underSetRow(i, _athleteKgFields(i, set)),
                   ),
                 if (_single == null && !_kgPerAthlete && !_pctPerAthlete
                     ? athleteLoadsSummary(set.byAthlete, _athletes, formatNumber)
@@ -512,6 +547,13 @@ class _PrescriptionDialogState extends ConsumerState<_PrescriptionDialog> {
                 ),
               ),
               const SizedBox(height: Espacio.s),
+              if (_isStretching) ...[
+                StretchMusclesField(
+                  selectedIds: _muscleGroupIds.toSet(),
+                  onChanged: (ids) => setState(() => _muscleGroupIds = ids),
+                ),
+                const SizedBox(height: Espacio.l),
+              ],
               TextFormField(
                 key: const Key('prescription-note-field'),
                 initialValue: _note,

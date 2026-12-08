@@ -229,6 +229,11 @@ Asignación de plan
   marca, ritmo, zona… Las rampas (8 @ barra → 5 → 3 → 3×3) se representan así, con cada serie
   distinta. Opcionales: nota/RPE (texto libre, no se interpreta), temporizador propio y una barra que
   pisa la del ejercicio.
+  - El editor pide un campo por métrica del ejercicio: reps (o, si no mide reps ni cardio, reps igual),
+    % y kg; para cardio, tiempo y ritmo en mm:ss, distancia en metros, zona y calorías. El % y los kg
+    que vuelven "con peso" a un ejercicio sin carga se ofrecen solo si no es de cardio ni de estiramiento.
+  - Un ejercicio de la categoría estiramiento suma **músculos a estirar** (`gruposMusculares`):
+    grupos musculares elegidos al planificar, que arrancan con los del ejercicio.
 - **Kilos por atleta en la serie** (`porAtleta`): se congelan al planificar, para cada atleta de la
   asignación.
   - En una serie por %, el coach escribe % o kg, y cada atleta con RM queda con su % y sus kg
@@ -767,6 +772,7 @@ la sección 3 antes de construir encima.
 | 2026-11-21 | A11 | Un club nuevo se pide y lo aprueba o rechaza un administrador de plataforma desde la app. Quien lo pidió queda como administrador del club, coach y atleta. El catálogo base no se copia. |
 | 2026-11-21 | A12 | Permisos por jerarquía, cada nivel con todo lo de abajo: atleta (lo suyo y la pantalla Entrenamiento) < coach (planes, asignaciones, WoDs, ejercicios, categorías, temporizadores, referencias, ver a todos los atletas; no equipo) < administrador del club (todo en su club: equipo y miembros) < administrador de plataforma (todo en cualquier club, aunque no sea miembro, y lo de plataforma). Decidido por Ari. |
 | 2026-11-21 | R7 | Historial por atleta: sus sesiones pasadas de cualquier plan, con el detalle de kilos y reps. Lo ven el atleta, el coach y el administrador del club. |
+| 2026-12-08 | PL8 | Al planificar, la serie pide solo las métricas del ejercicio: el cardio no pide reps, % ni kg, sino tiempo, distancia, ritmo, zona o calorías. Una prescripción de estiramiento elige los músculos a estirar. Decidido por Ari. |
 
 ## 13. Preguntas abiertas
 

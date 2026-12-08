@@ -239,6 +239,7 @@ class Prescription {
     this.note,
     this.timerId,
     this.barKg,
+    this.muscleGroupIds = const [],
   });
 
   /// Null while the coach has not chosen one (a draft); a saved plan always has it.
@@ -255,12 +256,16 @@ class Prescription {
   /// exercise's. Positive when present.
   final double? barKg;
 
+  /// Muscle groups to stretch, chosen when planning a stretching exercise. Empty for every other one.
+  final List<String> muscleGroupIds;
+
   factory Prescription.fromJson(Json j) => Prescription(
     exerciseId: textoOpcional(j['ejercicioId']),
     sets: [for (final s in listaJson(j['series'])) PlanSet.fromJson(s)],
     note: textoOpcional(j['nota']),
     timerId: textoOpcional(j['temporizadorId']),
     barKg: numOpcional(j['barraKg']),
+    muscleGroupIds: [for (final id in (j['gruposMusculares'] as List? ?? const [])) '$id'],
   );
 
   Json toJson() => sinNulos({
@@ -269,6 +274,7 @@ class Prescription {
     'nota': note,
     'temporizadorId': timerId,
     'barraKg': barKg,
+    'gruposMusculares': muscleGroupIds.isEmpty ? null : muscleGroupIds,
   });
 }
 
