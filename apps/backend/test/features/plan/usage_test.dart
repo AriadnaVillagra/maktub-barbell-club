@@ -278,7 +278,7 @@ Future<bool> _mongoAvailable() async {
   try {
     final socket = await Socket.connect(
       'localhost',
-      27017,
+      27018,
       timeout: const Duration(seconds: 1),
     );
     await socket.close();
@@ -304,7 +304,7 @@ void main() {
     setUpAll(() async {
       available = await _mongoAvailable();
       if (!available) return;
-      db = await abrirMongo('mongodb://localhost:27017/maktub_test_plan_usage');
+      db = await abrirMongo('mongodb://localhost:27018/maktub_test_plan_usage');
       await asegurarIndices(db);
     });
 
@@ -316,7 +316,7 @@ void main() {
 
     _usageCases((plans, wods) async {
       if (!available) {
-        markTestSkipped('MongoDB is not reachable on localhost:27017');
+        markTestSkipped('MongoDB is not reachable on localhost:27018');
         // Falls back to the fake so the body still runs; the skip marks the Mongo run as not exercised.
         return _FakeUsageStore()
           ..plans.addAll(plans)

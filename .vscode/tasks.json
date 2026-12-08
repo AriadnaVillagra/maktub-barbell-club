@@ -20,8 +20,9 @@
         "owner": "dart_frog",
         "pattern": { "regexp": "^__never_matches__$" },
         "background": {
-          "beginsPattern": "Starting|Running|Hot reload",
-          "endsPattern": "Running on http://localhost:8080"
+          "activeOnStart": true,
+          "beginsPattern": "^__never_matches__$",
+          "endsPattern": "Running on"
         }
       }
     }

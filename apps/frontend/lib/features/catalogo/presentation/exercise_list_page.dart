@@ -39,10 +39,9 @@ class _ExerciseListPageState extends ConsumerState<ExerciseListPage> {
       appBar: AppBar(title: const Text('Catálogo de ejercicios')),
       floatingActionButton: canEdit
           ? FloatingActionButton(
-              tooltip: 'Nuevo ejercicio',
               onPressed: () =>
                   context.go('${widget.basePath}/ejercicios/nuevo'),
-              child: const Icon(Icons.add),
+              child: const Icon(Icons.add, semanticLabel: 'Nuevo ejercicio'),
             )
           : null,
       body: Column(

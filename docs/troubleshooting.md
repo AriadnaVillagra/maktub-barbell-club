@@ -16,15 +16,15 @@ Problemas técnicos que ya pasaron, con su solución verificada.
 - **Causa**: `make dev` / `make app` usan `flutter run -d web-server`, que no recompila al recargar: F5 sigue sirviendo lo último compilado.
 - **Solución**: presiona `R` (hot restart) en la terminal de `make dev` y recarga. Para ver qué se está sirviendo: `curl localhost:5000/packages/maktub_frontend/<ruta>.dart.lib.js | grep <símbolo>`.
 
-### El login local dice "este email no tiene cuenta en Maktub"
-- **Causa**: otro MongoDB local (por ejemplo `mongodb-community` de Homebrew) escucha en `127.0.0.1:27017` y tapa al de Docker, que escucha en `*:27017`. La API se conecta a la base vacía. Los datos locales de Maktub viven solo en el volumen de Docker `mongo-data`.
-- **Solución**: revisa con `lsof -iTCP:27017 -sTCP:LISTEN`, detén el otro Mongo (`brew services stop mongodb-community`) y reinicia la API. No borres ni escribas en esa otra base: pertenece a otro proyecto.
-
 ## Frontend (Flutter)
 
 ### Un control se marca, se desmarca solo y se vuelve a marcar
 - **Causa**: un hermano condicional (por ejemplo la insignia "Conectando…") aparece o desaparece encima de un widget sin `key` en la misma lista de hijos. Flutter recrea ese widget y su `State` pierde lo que mostraba mientras se guardaba. Pasó con la primera serie del día, que crea la sesión.
 - **Solución**: dale una `key` estable al widget que tiene estado (`SessionLoadsView` tiene `Key('session-loads')`). Para confirmarlo, loguea `initState`/`dispose` del `State`: si aparecen al cambiar algo de arriba, se está recreando.
+
+### Pantalla roja `framework.dart:2170 _elements.contains(element)` al agrandar la ventana
+- **Causa**: un bug de Flutter. Una página tapada por otra (por ejemplo, la lista del catálogo debajo del formulario de ejercicio) tiene un `Tooltip`, y al cambiar el tamaño de la ventana su `OverlayPortal` falla en el layout (`overlay.dart: size == theater.size`). Ese es el primer error en la consola; el de la pantalla roja viene después, como consecuencia.
+- **Solución**: no pongas `tooltip` en widgets de páginas que quedan debajo de otra (FAB, `IconButton`). Para lectores de pantalla, usá `semanticLabel` en el ícono, o un `FloatingActionButton.extended` con texto. Para diagnosticar, buscá el **primer** error en la consola del navegador, no el de la pantalla roja.
 
 ## Subagentes
 

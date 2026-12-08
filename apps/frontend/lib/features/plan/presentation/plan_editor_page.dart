@@ -1038,12 +1038,13 @@ class _BlockTile extends ConsumerWidget {
       });
       final equipo = await ref.read(clubTeamProvider.future);
       final bases = athleteBases(plan.athletes, rmId, hoy());
-      if (plan.assigned)
+      if (plan.assigned) {
         return PrescriptionAthletes(
           athletes: bases,
           equipo: equipo,
           assigned: true,
         );
+      }
       final chosen = ref.read(planAthleteChoiceProvider(editor.planId));
       return PrescriptionAthletes(
         athletes: [

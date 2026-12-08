@@ -119,7 +119,7 @@ void main() {
     ) async {
       await pump(tester, {Rol.atleta});
       expect(listed(tester), ['Curl de bíceps', 'Press militar', 'Sentadilla']);
-      expect(find.byTooltip('Nuevo ejercicio'), findsNothing);
+      expect(find.bySemanticsLabel('Nuevo ejercicio'), findsNothing);
       expect(find.byType(Switch), findsNothing);
     });
   });
@@ -183,7 +183,7 @@ void main() {
   group('coach without the club admin role', () {
     testWidgets('can create, edit, archive and delete a club exercise', (tester) async {
       await pump(tester, {Rol.coach}, at: '/planificacion/catalogo');
-      expect(find.byTooltip('Nuevo ejercicio'), findsOneWidget);
+      expect(find.bySemanticsLabel('Nuevo ejercicio'), findsOneWidget);
       await pump(tester, {Rol.coach}, at: '/planificacion/catalogo/ejercicios/curl');
       expect(find.text('Editar'), findsOneWidget);
       expect(find.text('Archivar'), findsOneWidget);
@@ -201,7 +201,7 @@ void main() {
       'creates an exercise choosing muscles and pattern from the seeded lists',
       (tester) async {
         await pump(tester, {Rol.coach, Rol.adminClub});
-        await tester.tap(find.byTooltip('Nuevo ejercicio'));
+        await tester.tap(find.bySemanticsLabel('Nuevo ejercicio'));
         await tester.pumpAndSettle();
 
         await tester.enterText(
@@ -285,7 +285,7 @@ void main() {
 
       Future<void> openForm(WidgetTester tester) async {
         await pump(tester, {Rol.coach, Rol.adminClub});
-        await tester.tap(find.byTooltip('Nuevo ejercicio'));
+        await tester.tap(find.bySemanticsLabel('Nuevo ejercicio'));
         await tester.pumpAndSettle();
       }
 

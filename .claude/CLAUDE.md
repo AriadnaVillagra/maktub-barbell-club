@@ -30,7 +30,7 @@ docker-compose.yml                 local MongoDB
 `make dev` starts MongoDB, the API (:8080) and the app (:5000); `make api` / `make app` start one side; `make help` lists the rest. Local sign-in has caveats: see `docs/troubleshooting.md`.
 
 ```bash
-docker compose up -d                                   # MongoDB on localhost:27017
+docker compose up -d                                   # MongoDB on localhost:27018
 cd apps/backend && dart_frog dev                       # API on :8080 (CLI: dart pub global activate dart_frog_cli)
 cd apps/backend && dart_frog build                     # production build + Dockerfile in build/
 cd apps/frontend && flutter run -d chrome              # API_URL via --dart-define (default http://localhost:8080)

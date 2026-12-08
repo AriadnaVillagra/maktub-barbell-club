@@ -22,7 +22,7 @@ Todo en capa gratuita:
 
 | Variable | Secreto en producción | Uso |
 |---|---|---|
-| `MONGO_URL` | `mongo-url` | Conexión a Mongo; por defecto `mongodb://localhost:27017/maktub`. Ver `troubleshooting.md` › base `test`. |
+| `MONGO_URL` | `mongo-url` | Conexión a Mongo; por defecto `mongodb://localhost:27018/maktub`. Ver `troubleshooting.md` › base `test`. |
 | `TOKEN_SECRET` | `token-secret` | Clave HMAC de los tokens de acceso, de 32 caracteres o más. Sin ella se usa una aleatoria por proceso, que alcanza para desarrollo. |
 | `ORIGENES_PERMITIDOS` | — | Orígenes CORS separados por comas, por ejemplo `https://<usuario>.github.io`. `http://localhost:<cualquier puerto>` está siempre permitido. |
 | `GOOGLE_CLIENT_ID` | — | Client ID de OAuth que se valida en el login con Google. |

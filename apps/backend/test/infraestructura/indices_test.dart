@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 Future<bool> _mongoDisponible() async {
   try {
-    final socket = await Socket.connect('localhost', 27017, timeout: const Duration(seconds: 1));
+    final socket = await Socket.connect('localhost', 27018, timeout: const Duration(seconds: 1));
     await socket.close();
     return true;
   } on Object {
@@ -21,7 +21,7 @@ void main() {
   setUpAll(() async {
     disponible = await _mongoDisponible();
     if (!disponible) return;
-    db = await abrirMongo('mongodb://localhost:27017/maktub_test_indices');
+    db = await abrirMongo('mongodb://localhost:27018/maktub_test_indices');
   });
 
   tearDownAll(() async {
@@ -32,7 +32,7 @@ void main() {
 
   test('login_sessions has a TTL index on expiresAt, idempotent', () async {
     if (!disponible) {
-      markTestSkipped('MongoDB is not reachable on localhost:27017');
+      markTestSkipped('MongoDB is not reachable on localhost:27018');
       return;
     }
     await asegurarIndices(db);

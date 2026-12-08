@@ -17,7 +17,7 @@ void main() {
 
   setUpAll(() async {
     try {
-      final base = Platform.environment['TEST_MONGO_URL'] ?? 'mongodb://localhost:27017';
+      final base = Platform.environment['TEST_MONGO_URL'] ?? 'mongodb://localhost:27018';
       db = await abrirMongo('$base/$name');
     } on Object catch (e) {
       stderr.writeln('mongo: $e');
