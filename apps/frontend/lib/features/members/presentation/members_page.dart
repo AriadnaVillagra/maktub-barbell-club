@@ -31,7 +31,11 @@ class MembersPage extends ConsumerWidget {
   /// the members any more.
   final String exitPath;
 
-  Future<void> _edit(BuildContext context, WidgetRef ref, ClubMember? member) async {
+  Future<void> _edit(
+    BuildContext context,
+    WidgetRef ref,
+    ClubMember? member,
+  ) async {
     final clubId = ref.read(catalogClubIdProvider);
     final repo = ref.read(membersRepositoryProvider);
     final result = await showDialog<_MemberForm>(
@@ -40,17 +44,32 @@ class MembersPage extends ConsumerWidget {
     );
     if (result == null || clubId == null || !context.mounted) return;
     try {
-      final saved = await repo.register(clubId, email: result.email, name: result.name, roles: result.roles);
+      final saved = await repo.register(
+        clubId,
+        email: result.email,
+        name: result.name,
+        roles: result.roles,
+      );
       final me = ref.read(meProvider).value;
       final clubType = me?.activeClub?.club.tipo ?? TipoClub.club;
-      if (saved.userId == me?.user.id && !puede(saved.roles, Accion.gestionarMiembros, clubType, esAdminPlataforma: me?.isPlatformAdmin ?? false)) {
+      if (saved.userId == me?.user.id &&
+          !puede(
+            saved.roles,
+            Accion.gestionarMiembros,
+            clubType,
+            esAdminPlataforma: me?.isPlatformAdmin ?? false,
+          )) {
         // Their roles changed: fetched again so the app stops offering what they can no longer do.
         ref.invalidate(meProvider);
         if (!context.mounted) return;
         final messenger = ScaffoldMessenger.of(context);
         context.go(exitPath);
         messenger.showSnackBar(
-          const SnackBar(content: Text('Ya no administrás el club, así que no ves los miembros.')),
+          const SnackBar(
+            content: Text(
+              'Ya no administrás el club, así que no ves los miembros.',
+            ),
+          ),
         );
         return;
       }
@@ -65,31 +84,48 @@ class MembersPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => RefreshOnReturn(
     providers: [clubMembersProvider],
     child: Scaffold(
-    appBar: AppBar(title: const Text('Miembros')),
-    floatingActionButton: FloatingActionButton.extended(
-      key: const Key('member-add'),
-      onPressed: () => _edit(context, ref, null),
-      icon: const Icon(Icons.person_add_outlined),
-      label: const Text('Registrar miembro'),
-    ),
-    body: asyncView(
-      ref.watch(clubMembersProvider),
-      onRetry: () => ref.invalidate(clubMembersProvider),
-      builder: (members) => ListView(
-        padding: const EdgeInsets.only(bottom: Espacio.xxxl * 2),
-        children: [
-          for (final m in members)
-            ListTile(
-              key: Key('member-${m.userId}'),
-              leading: const Icon(Icons.person_outline),
-              title: Text(m.name),
-              subtitle: Text('${m.email}\n${[for (final r in Rol.values) if (m.roles.contains(r)) roleLabel(r)].join(' · ')}'),
-              isThreeLine: true,
-              onTap: () => _edit(context, ref, m),
-            ),
-        ],
+      appBar: AppBar(title: const Text('Miembros')),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('member-add'),
+        onPressed: () => _edit(context, ref, null),
+        icon: const Icon(Icons.person_add_outlined),
+        label: const Text('Registrar miembro'),
       ),
-    ),
+      body: asyncView(
+        ref.watch(clubMembersProvider),
+        onRetry: () => ref.invalidate(clubMembersProvider),
+        builder: (members) => ListView(
+          padding: const EdgeInsets.only(bottom: Espacio.xxxl * 2),
+          children: [
+            for (final m in members)
+              ListTile(
+                key: Key('member-${m.userId}'),
+                leading: const Icon(Icons.person_outline),
+                title: Text(m.name),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(m.email),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: m.roles
+                          .map(
+                            (e) => InsigniaMaktub(
+                              e.name,
+                              context.colores.insigniaBase,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ],
+                ),
+                isThreeLine: true,
+                onTap: () => _edit(context, ref, m),
+              ),
+          ],
+        ),
+      ),
     ),
   );
 }
@@ -128,7 +164,9 @@ class _MemberDialogState extends State<_MemberDialog> {
     final existing = widget.member != null;
     final ready = _roles.isNotEmpty && _email.text.trim().isNotEmpty;
     return AlertDialog(
-      title: Text(existing ? 'Roles de ${widget.member!.name}' : 'Registrar miembro'),
+      title: Text(
+        existing ? 'Roles de ${widget.member!.name}' : 'Registrar miembro',
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -167,11 +205,17 @@ class _MemberDialogState extends State<_MemberDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
         FilledButton(
           key: const Key('member-save'),
           onPressed: ready
-              ? () => Navigator.pop(context, _MemberForm(_email.text.trim(), _name.text.trim(), _roles))
+              ? () => Navigator.pop(
+                  context,
+                  _MemberForm(_email.text.trim(), _name.text.trim(), _roles),
+                )
               : null,
           child: const Text('Guardar'),
         ),
