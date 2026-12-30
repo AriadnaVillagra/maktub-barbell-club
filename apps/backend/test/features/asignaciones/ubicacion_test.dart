@@ -105,8 +105,8 @@ void main() {
       ('2026-11-16', 1, 2),
       ('2026-11-30', 1, 4),
       ('2026-12-06', 1, 4),
-      ('2026-12-07', 2, 1),
-      ('2027-01-04', 3, 1),
+      ('2026-12-07', 1, 4),
+      ('2027-01-04', 1, 4),
       ('2026-11-08', 1, 1),
       ('2020-01-01', 1, 1),
     ]) {
@@ -128,7 +128,7 @@ void main() {
       });
     }
 
-    test('day 7 is week 2 and day 28 is cycle 2, week 1', () async {
+    test('day 7 is week 2 and day 28 stays in week 4', () async {
       final s = store()
         ..all.clear()
         ..all.add(
@@ -138,7 +138,7 @@ void main() {
       final day28 = await _json(await _get(s, '?fecha=2026-11-29'));
 
       expect([day7['ciclo'], day7['semana']], [1, 2]);
-      expect([day28['ciclo'], day28['semana']], [2, 1]);
+      expect([day28['ciclo'], day28['semana']], [1, 4]);
     });
 
     test('an ended assignment does not answer', () async {

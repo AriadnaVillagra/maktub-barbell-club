@@ -435,7 +435,7 @@ GridImportPlan planGridImport(
           for (final a in members)
             if (!(absentIds[aIsoFecha(date)] ?? const {}).contains(a.id)) a,
         ];
-        final cycle = UbicacionEnCiclo.desdeFechas(inicio: adj.from, fecha: date).ciclo;
+        final cycle = UbicacionEnCiclo.conRepeticion(inicio: adj.from, fecha: date).ciclo;
         if (cycle != m + 1) otherCycle.add('${aIsoFecha(date)} (ciclo $cycle)');
         final existing = state.sessions
             .where((s) => s.assignmentId == assignmentId && s.date == date && s.week == w && s.day == i + 1)

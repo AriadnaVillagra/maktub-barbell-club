@@ -17,14 +17,14 @@ import 'base.dart';
 import 'cable.dart';
 import 'json.dart';
 
-/// Number of weeks in a cycle: the assignment always has this many positions.
+/// Number of weeks in a plan: the assignment always has this many positions.
 const planCycleWeeks = 4;
 
 /// A week model has between [minDaysPerWeek] and [maxDaysPerWeek] days.
 const minDaysPerWeek = 1;
 const maxDaysPerWeek = 7;
 
-/// Regular plans repeat forever; test plans last one cycle and produce new references (diseno, "Planes de test").
+/// Regular plans train; test plans produce new references. Both last four weeks, without repeating (diseno, "Planes de test").
 /// History plans are rebuilt from what was recorded before the app (the E8 import): they are never assigned
 /// again and may lack the % or reps the old record never had ([historyPlanAccepts]).
 enum PlanType implements ConCable {

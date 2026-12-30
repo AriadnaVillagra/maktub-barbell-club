@@ -503,7 +503,7 @@ class _PublishStatusState extends ConsumerState<_PublishStatus> {
               ],
               const Divider(height: Espacio.xl),
               Text(
-                '${planTypeLabel(plan.type)} · ciclo de $planCycleWeeks semanas',
+                '${planTypeLabel(plan.type)} · $planCycleWeeks semanas',
                 style: context.textos.bodyLarge,
               ),
               // Where the plans list shows it. A history plan is always past, so it has no choice.

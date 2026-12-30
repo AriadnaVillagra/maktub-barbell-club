@@ -115,7 +115,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Admin del club'), findsOneWidget);
+    expect(find.text(Rol.adminClub.name), findsOneWidget);
 
     // Another session takes the role away; this one is in the background meanwhile.
     me.roles = {Rol.coach, Rol.atleta};
@@ -124,6 +124,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(members.listCalls, 2);
-    expect(find.textContaining('Admin del club'), findsNothing);
+    expect(find.text(Rol.adminClub.name), findsNothing);
   });
 }

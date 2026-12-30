@@ -46,7 +46,7 @@ dart analyze / flutter analyze                         # per member
 ## Architecture
 
 ### `maktub_core`
-- `src/reglas/`: pure rules shared by both sides: nearest loadable weight (`Equipo`), `%` normalization, daily adjustment and `%` derived from typed kg (`porcentajes.dart`), cycle/week from a start date (`UbicacionEnCiclo`), timer expansion into phases (`fasesDe`).
+- `src/reglas/`: pure rules shared by both sides: nearest loadable weight (`Equipo`), `%` normalization, daily adjustment and `%` derived from typed kg (`porcentajes.dart`), plan week from a start date (`UbicacionEnCiclo`; plans last 4 weeks and don't repeat), timer expansion into phases (`fasesDe`).
 - `src/modelos/`: wire contracts, following "Modelo del dominio" in `docs/diseno.md`. Common base is `DelClub` (every document has `clubId`) and `Auditoria` (created/modified by user + UTC instant). Enums implement `ConCable` with a stable wire name.
 
 ### Backend: vertical slices

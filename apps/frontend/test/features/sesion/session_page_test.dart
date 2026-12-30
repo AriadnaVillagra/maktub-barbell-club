@@ -36,7 +36,7 @@ import 'draft_fakes.dart';
 import 'live_fakes.dart';
 
 final _today = DateTime.utc(2026, 11, 18);
-final _start = DateTime.utc(2026, 9, 1);
+final _start = DateTime.utc(2026, 10, 27);
 
 class _FakeGroups implements AssignmentRepository {
   @override
@@ -202,7 +202,7 @@ class _FakeSessions implements SessionRepository {
       clubId: 'c1',
       assignmentId: 'a1',
       planId: 'p1',
-      cycle: 3,
+      cycle: 1,
       week: 4,
       day: 1,
       date: _today,
@@ -282,7 +282,7 @@ class _FakeSessions implements SessionRepository {
         clubId: clubId,
         assignmentId: assignmentId,
         planId: 'p1',
-        cycle: 3,
+        cycle: 1,
         week: week,
         day: day,
         date: date,
@@ -384,7 +384,7 @@ class _FakeSessions implements SessionRepository {
       clubId: clubId,
       assignmentId: 'a1',
       planId: 'p1',
-      cycle: 3,
+      cycle: 1,
       week: 4,
       day: 1,
       date: _today,
@@ -528,6 +528,7 @@ Future<void> _pump(
   Widget home = const SessionPage(assignmentsPath: '/asig'),
   bool withRouter = false,
   Size size = const Size(900, 2400),
+  DateTime? today,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -559,7 +560,7 @@ Future<void> _pump(
         sessionDraftStoreProvider.overrideWithValue(
           draft ?? MemoryDraftStore(),
         ),
-        todayProvider.overrideWithValue(_today),
+        todayProvider.overrideWithValue(today ?? _today),
         collapsedBlocksStoreProvider.overrideWithValue(
           collapsedStore ?? _MemoryCollapsedStore(),
         ),
@@ -612,15 +613,31 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('the day it opens on (D13)', () {
-    testWidgets('shows the cycle and week of the date', (tester) async {
+    testWidgets('shows the week of the date', (tester) async {
       await _pump(tester, _FakeSessions());
 
       final where = UbicacionEnCiclo.desdeFechas(inicio: _start, fecha: _today);
       expect(
-        find.text('Fuerza · ciclo ${where.ciclo} · semana ${where.semana}'),
+        find.text('Fuerza · semana ${where.semana}'),
         findsOneWidget,
       );
-      expect(where, const UbicacionEnCiclo(ciclo: 3, semana: 4));
+      expect(where, const UbicacionEnCiclo(ciclo: 1, semana: 4));
+      expect(find.byKey(const Key('plan-ended')), findsNothing);
+    });
+
+    testWidgets('past its four weeks the plan stays on week 4 and says it '
+        'ended, in both views', (tester) async {
+      await _pump(
+        tester,
+        _FakeSessions(),
+        today: _start.add(const Duration(days: 28)),
+      );
+
+      expect(find.text('Fuerza · semana 4'), findsOneWidget);
+      expect(find.byKey(const Key('plan-ended')), findsOneWidget);
+      await tester.tap(find.text('Calendario'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plan-ended')), findsOneWidget);
     });
 
     testWidgets('with no recorded sets it opens on day 1', (tester) async {
@@ -725,12 +742,12 @@ void main() {
       expect(find.text('Plan propio'), findsOneWidget);
       expect(find.text('Grupo Barra'), findsOneWidget);
       // The group's plan comes first.
-      expect(find.text('Fuerza · ciclo 3 · semana 4'), findsOneWidget);
+      expect(find.text('Fuerza · semana 4'), findsOneWidget);
       expect(_tabs(tester), ['Ari', 'Andi', 'Luz']);
 
       await tester.tap(find.byKey(const Key('session-plan-own')));
       await tester.pumpAndSettle();
-      expect(find.text('Levantamiento · ciclo 1 · semana 1'), findsOneWidget);
+      expect(find.text('Levantamiento · semana 1'), findsOneWidget);
       expect(find.text('Día 1 · Arranque'), findsOneWidget);
       expect(_tabs(tester), ['Ari']);
       expect(sessions.openings, isEmpty);
@@ -756,7 +773,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('session-plan-a1')));
       await tester.pumpAndSettle();
-      expect(find.text('Fuerza · ciclo 3 · semana 4'), findsOneWidget);
+      expect(find.text('Fuerza · semana 4'), findsOneWidget);
       expect(_tabs(tester), ['Ari', 'Andi', 'Luz']);
       await tester.tap(find.byKey(const Key('session-athlete-andi')));
       await tester.pumpAndSettle();
@@ -1675,7 +1692,7 @@ void main() {
       final where = UbicacionEnCiclo.desdeFechas(inicio: _start, fecha: _today);
       expect(find.text('Fuerza'), findsOneWidget);
       expect(
-        find.textContaining('Ciclo ${where.ciclo} · 4 semanas'),
+        find.textContaining('4 semanas · '),
         findsOneWidget,
       );
       for (var w = 1; w <= 4; w++) {

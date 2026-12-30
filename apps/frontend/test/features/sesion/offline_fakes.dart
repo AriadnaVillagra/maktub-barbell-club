@@ -24,7 +24,7 @@ class Signal {
   }
 }
 
-final offlineStart = DateTime.utc(2026, 9, 1);
+final offlineStart = DateTime.utc(2026, 11, 24);
 
 /// The server's plan: weeks 1 to 3 use model A, week 4 model B.
 PublishedPlanView offlinePlan(String name) => PublishedPlanView(
@@ -439,7 +439,7 @@ class OfflineSessions implements SessionRepository {
       clubId: clubId,
       assignmentId: 'a1',
       planId: 'p1',
-      cycle: 4,
+      cycle: 1,
       week: 1,
       day: 1,
       date: DateTime.utc(2026, 11, 24),

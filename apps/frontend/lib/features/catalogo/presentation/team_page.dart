@@ -32,6 +32,9 @@ class TeamPage extends ConsumerWidget {
 String _problemLabel(EquipoProblem p) => switch (p) {
   EquipoProblem.noEquipment =>
     'Agregá los instrumentos que utilizás para entrenar.',
+  EquipoProblem.weightNotPositive => 'Hay un peso en 0. Quitalo para guardar.',
+  EquipoProblem.duplicateWeight =>
+    'Hay un peso repetido. Quitalo y volvé a agregarlo para guardar.',
   EquipoProblem.quantityOutOfRange =>
     'Las cantidades van de 1 a $maxCantidadInventario.',
   EquipoProblem.tooManyPlates =>
@@ -246,14 +249,15 @@ class _TeamEditorState extends ConsumerState<_TeamEditor> {
               const SizedBox(height: Espacio.l),
 
               if (widget.canEdit) SizedBox(height: Espacio.l),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton(
-                  key: const Key('team-save'),
-                  onPressed: problems.isEmpty && !_saving ? _save : null,
-                  child: const Text('Guardar equipo'),
+              if (widget.canEdit)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton(
+                    key: const Key('team-save'),
+                    onPressed: problems.isEmpty && !_saving ? _save : null,
+                    child: const Text('Guardar equipo'),
+                  ),
                 ),
-              ),
               const SizedBox(height: Espacio.l),
               /*
               if (problems.isEmpty) ...[

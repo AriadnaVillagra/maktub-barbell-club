@@ -66,7 +66,7 @@ class OpenSession {
   final DateTime Function() _now;
 
   /// Loading history (the E8.5 importer): the session of an assignment that has since ended or is paused is
-  /// opened too. Nothing else changes.
+  /// opened too, and its cycle counts as when plans repeated.
   final bool _history;
 
   Future<({Session session, List<SetRecord> records})> call(
@@ -121,10 +121,10 @@ class OpenSession {
         estado: HttpStatus.unprocessableEntity,
       );
     }
-    final location = UbicacionEnCiclo.desdeFechas(
-      inicio: assignment.startDate,
-      fecha: date,
-    );
+    final locate = _history
+        ? UbicacionEnCiclo.conRepeticion
+        : UbicacionEnCiclo.desdeFechas;
+    final location = locate(inicio: assignment.startDate, fecha: date);
     final week = chosenWeek ?? location.semana;
     final days = published.weekModelOf(week)?.days.length ?? 0;
     if (day > days) {

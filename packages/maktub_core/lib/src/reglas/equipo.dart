@@ -6,6 +6,13 @@ enum EquipoProblem {
   /// El inventario no tiene ningun equipo.
   noEquipment,
 
+  /// Alguna barra o disco no pesa más de 0. La pantalla no deja cargarlo: solo llega por fuera de la app.
+  weightNotPositive,
+
+  /// Dos filas de barra, o dos de disco, con el mismo peso. La pantalla las suma en una: solo llega por fuera
+  /// de la app.
+  duplicateWeight,
+
   /// Alguna cantidad está fuera de 1..[maxCantidadInventario].
   quantityOutOfRange,
 
@@ -155,8 +162,14 @@ class Equipo implements DelClub {
   List<EquipoProblem> validar() {
     bool fueraDeRango(ItemInventario i) =>
         i.cantidad < 1 || i.cantidad > maxCantidadInventario;
+    bool sinPeso(ItemInventario i) => !(i.kg > 0);
+    bool repite(List<ItemInventario> items) =>
+        items.map((i) => i.kg).toSet().length != items.length;
     return [
       if (barras.isEmpty || discos.isEmpty) EquipoProblem.noEquipment,
+      if (barras.any(sinPeso) || discos.any(sinPeso))
+        EquipoProblem.weightNotPositive,
+      if (repite(barras) || repite(discos)) EquipoProblem.duplicateWeight,
       if (barras.any(fueraDeRango) || discos.any(fueraDeRango))
         EquipoProblem.quantityOutOfRange,
       if (discos.length > maxTiposDisco) EquipoProblem.tooManyPlates,

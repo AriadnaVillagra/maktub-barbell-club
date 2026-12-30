@@ -19,7 +19,7 @@ final _data = SessionDayData(
     assignmentId: 'a1',
     planId: 'p1',
     startDate: DateTime.utc(2026, 9, 1),
-    cycle: 3,
+    cycle: 1,
     week: 4,
   ),
   plan: PublishedPlanView(

@@ -132,7 +132,7 @@ void main() {
       server.signal.on = false;
       await _launch(tester, server, _laterDay);
 
-      expect(find.text('Fuerza · ciclo 4 · semana 1'), findsOneWidget);
+      expect(find.text('Fuerza · semana 1'), findsOneWidget);
       expect(find.text('Día 1 · Piernas'), findsOneWidget);
       expect(find.text('Sentadilla'), findsOneWidget);
       expect(find.byKey(const Key('local-copy-notice')), findsOneWidget);
@@ -168,7 +168,7 @@ void main() {
             clubId: 'c1',
             assignmentId: 'a1',
             planId: 'p1',
-            cycle: 4,
+            cycle: 1,
             week: 1,
             day: 1,
             date: _laterDay,
@@ -427,12 +427,12 @@ void main() {
     server.calendar.planName = 'Fuerza 2';
 
     await _launch(tester, server, _laterDay);
-    expect(find.text('Fuerza 2 · ciclo 4 · semana 1'), findsOneWidget);
+    expect(find.text('Fuerza 2 · semana 1'), findsOneWidget);
     expect(find.byKey(const Key('local-copy-notice')), findsNothing);
 
     server.signal.on = false;
     await _launch(tester, server, _laterDay);
-    expect(find.text('Fuerza 2 · ciclo 4 · semana 1'), findsOneWidget);
+    expect(find.text('Fuerza 2 · semana 1'), findsOneWidget);
     expect(find.byKey(const Key('local-copy-notice')), findsOneWidget);
   });
 
@@ -443,7 +443,7 @@ void main() {
     );
     await _launch(tester, server, _laterDay, store: store);
 
-    expect(find.text('Fuerza · ciclo 4 · semana 1'), findsOneWidget);
+    expect(find.text('Fuerza · semana 1'), findsOneWidget);
     expect(_kg(tester, 'session-kg-0-0-0'), '82.5 kg');
     await tester.tap(find.byKey(const Key('session-check-0-0-0')));
     await tester.pumpAndSettle();

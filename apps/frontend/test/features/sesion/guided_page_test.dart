@@ -36,7 +36,7 @@ import 'draft_fakes.dart';
 import 'live_fakes.dart';
 
 final _today = DateTime.utc(2026, 11, 18);
-final _start = DateTime.utc(2026, 9, 1);
+final _start = DateTime.utc(2026, 10, 27);
 
 const _sq = [PlanSet(reps: 5, pct: 80), PlanSet(reps: 5, pct: 80)];
 
@@ -284,7 +284,7 @@ class _Sessions implements SessionRepository {
     clubId: 'c1',
     assignmentId: 'a1',
     planId: 'p1',
-    cycle: 3,
+    cycle: 1,
     week: _week,
     day: 1,
     date: date ?? _today,

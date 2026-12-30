@@ -6,6 +6,7 @@ import 'package:maktub_ui/maktub_ui.dart';
 import '../../asignacion/domain/calendar_repository.dart' show DayState;
 import '../domain/calendar_layout.dart';
 import 'calendar_boards.dart';
+import 'plan_ended_notice.dart';
 import 'providers.dart';
 import 'session_loads_view.dart' show SessionAthleteSelector;
 
@@ -41,7 +42,7 @@ DayState? dayStateOf(
     )
     .firstOrNull;
 
-/// The whole plan as a board (E7.25): the plan's name and cycle, a selector of the layout, remembered on the device,
+/// The whole plan as a board (E7.25): the plan's name, a selector of the layout, remembered on the device,
 /// and every week of the cycle laid out compact, as cards or in full. Each day shows how far the athlete on screen got
 /// (with a selector of the athlete when the plan has more than one),
 /// and the day D13 would open is highlighted. Tapping a day in the compact or cards layout opens its detail right
@@ -128,13 +129,14 @@ class _SessionCalendarViewState extends ConsumerState<SessionCalendarView> {
                       style: context.textos.labelLarge,
                     ),
                     Text(
-                      'Ciclo ${data.location.cycle} · $planCycleWeeks semanas · '
+                      '$planCycleWeeks semanas · '
                       '$daysPerWeek días por semana',
                       key: const Key('calendar-summary'),
                       style: context.textos.bodySmall,
                     ),
                   ],
                 ),
+                PlanEndedNotice(data: data),
                 SegmentedButton<CalendarLayout>(
                   key: const Key('calendar-layout'),
                   showSelectedIcon: false,

@@ -71,7 +71,7 @@ class Session implements DelClub {
   /// The plan the assignment runs. A session executes only this one.
   final String planId;
 
-  /// Cycle number, from 1.
+  /// Always 1, except in sessions from when plans repeated (before 2026-12-30).
   final int cycle;
 
   /// Week of the cycle, 1 to 4.

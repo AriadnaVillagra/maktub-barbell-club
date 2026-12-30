@@ -141,12 +141,26 @@ void main() {
       expect(en(DateTime.utc(2026, 11, 2)), const UbicacionEnCiclo(ciclo: 1, semana: 1));
       expect(en(DateTime.utc(2026, 11, 8)), const UbicacionEnCiclo(ciclo: 1, semana: 1));
       expect(en(DateTime.utc(2026, 11, 9)), const UbicacionEnCiclo(ciclo: 1, semana: 2));
-      expect(en(DateTime.utc(2026, 11, 30)), const UbicacionEnCiclo(ciclo: 2, semana: 1));
+      expect(en(DateTime.utc(2026, 11, 29)), const UbicacionEnCiclo(ciclo: 1, semana: 4));
       expect(en(DateTime.utc(2026, 10, 1)), const UbicacionEnCiclo(ciclo: 1, semana: 1));
     });
 
-    test('los ciclos se repiten sin fin', () {
-      final ubicacion = UbicacionEnCiclo.desdeFechas(inicio: inicio, fecha: inicio.add(const Duration(days: 7 * 41)));
+    test('pasadas las 4 semanas queda en la 4 y el plan está terminado', () {
+      for (final (dias, terminado) in [(0, false), (27, false), (28, true), (7 * 41, true)]) {
+        final fecha = inicio.add(Duration(days: dias));
+        expect(UbicacionEnCiclo.planTerminado(inicio: inicio, fecha: fecha), terminado, reason: '$dias días');
+        if (dias > 0) {
+          expect(
+            UbicacionEnCiclo.desdeFechas(inicio: inicio, fecha: fecha),
+            const UbicacionEnCiclo(ciclo: 1, semana: 4),
+            reason: '$dias días',
+          );
+        }
+      }
+    });
+
+    test('el historial viejo se ubica con los ciclos repetidos', () {
+      final ubicacion = UbicacionEnCiclo.conRepeticion(inicio: inicio, fecha: inicio.add(const Duration(days: 7 * 41)));
       expect(ubicacion, const UbicacionEnCiclo(ciclo: 11, semana: 2));
     });
   });
