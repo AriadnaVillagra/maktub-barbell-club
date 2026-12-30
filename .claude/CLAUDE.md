@@ -11,6 +11,7 @@ Where things are documented:
 - `docs/milestones/` and `docs/work/`: milestones, plans and their trackers (current status lives there).
 - `docs/features/`: per-feature specs (e.g. `F17-design-system.md`).
 - `docs/infraestructura.md`: production, secrets, backup, hosting, env vars.
+- `docs/despliegue.md`: how to deploy, step by step.
 - `docs/troubleshooting.md`: known problems and verified fixes.
 - `docs/workflow/`: templates and policy for the workflow skills.
 

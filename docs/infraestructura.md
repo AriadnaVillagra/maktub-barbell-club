@@ -38,9 +38,11 @@ Un `mongodump` diario corre como el job de Cloud Run `maktub-backup` y escribe e
 
 ## Scripts
 
+El paso a paso de un deploy está en `despliegue.md`.
+
 ```bash
 scripts/gcp-preparar.sh                                # preparación única de GCP (idempotente)
-scripts/desplegar-backend.sh                           # despliega la API (requiere `gcloud auth login`)
+# despliega la API (requiere `gcloud auth login`); sin ORIGENES_PERMITIDOS deja a la app sin acceso
 ORIGENES_PERMITIDOS=https://<usuario>.github.io scripts/desplegar-backend.sh
 scripts/programar-backup.sh                            # programa el backup diario
 ```
