@@ -1,14 +1,15 @@
-# Control de versiones
+# Version control
 
-- Antes de comenzar, comprueba la rama actual y el estado del repositorio. Si la rama no corresponde a la tarea (por ejemplo, ya está mergeada), detente antes de escribir nada, incluidos los documentos del plan, y propón pasar a `main` o a la rama de la tarea.
-- Cada tarea que implique modificaciones va en su propia rama, pero nunca crees una rama sin autorización: propón el nombre y espera la aprobación. Cuando el trabajo sigue el workflow, la rama es una por plan y se llama igual que el plan. La rama sale siempre de `main`, salvo que la desarrolladora indique otra, incluso si el trabajo depende de otra rama sin mergear; en ese caso, avisa y deja que la desarrolladora decida.
-- Si la tarea ya tiene una rama creada, continúa trabajando en ella siempre que corresponda a esa tarea.
-- Puedes ejecutar libremente comandos de consulta (`status`, `log`, `diff`, `branch`, `fetch`).
-- `main` pertenece a la desarrolladora: no hagas commits en `main` ni ejecutes comandos que lo modifiquen.
-- Haz commit solo cuando la desarrolladora lo autorice explícitamente para ese trabajo. Terminar o verificar una tarea no es autorización, y una autorización anterior no se extiende a commits posteriores.
-- Justo antes de cada commit, comprueba la rama actual (`git branch --show-current`). Si es `main` o no corresponde a la tarea, detente.
-- Un commit por tarea terminada (en el workflow, uno por task), nunca uno por ajuste. El mensaje explica qué cambió y por qué.
-- Nunca mergees nada, en ninguna rama: ni `merge`, ni `rebase` sobre otra rama, ni squash, ni `gh pr merge`. La integración es responsabilidad de la desarrolladora.
-- Única excepción: los commits que un subagente hizo en su propio worktree se integran a la rama de trabajo con `cherry-pick`, y después se eliminan ese worktree y su rama sin pedir autorización (ver `subagents.md`).
-- Fuera de esa excepción, solicita autorización antes de ejecutar `push`, `pull`, `reset`, `cherry-pick` o eliminar ramas.
-- La descripción del PR la escribe la desarrolladora. No la redactes ni ofrezcas redactarla; si pregunta qué cambió, respóndelo en la conversación.
+- Before starting, check the current branch and the repository state. If the branch does not match the task (for example, it is already merged), stop before writing anything, including plan documents, and propose switching to `main` or to the task's branch.
+- Each task involving changes goes on its own branch, but never create a branch without authorization: propose the name and wait for approval. When the work follows the workflow, there is one work branch per plan, named like the plan, plus the branches its merge configuration names (`docs/workflow/WorkArtifacts.md`). The work branch always comes from `main` unless the developer says otherwise, even if the work depends on another unmerged branch; in that case, warn and let the developer decide.
+- If the task already has a branch, keep working on it as long as it matches that task.
+- You may freely run query commands (`status`, `log`, `diff`, `branch`, `fetch`).
+- `main` belongs to the developer: do not commit to `main`, merge into it or run commands that modify it, attended or not.
+- Commit only when the developer explicitly authorizes it for that work. Finishing or verifying a task is not authorization, and an earlier authorization does not extend to later commits.
+- One commit per finished task (in the workflow, one per commit-level entry), never one per adjustment.
+- The commit message is a subject line of at most 72 characters saying what changed. Add a body of at most three lines only when the why is not obvious from the subject and the diff. Longer explanations are documentation or MR material, not a commit message.
+- Run `git commit` in its own Bash call, preceded at most by `git add`. Never chain it with file edits, scripts or other commands; make file changes beforehand with Edit or Write, so the commit confirmation shows only the commit.
+- Never merge: integration is the developer's responsibility. The one exception is bringing the merge target into the branch being prepared during `/workflow-merge-prep`, with the developer's OK. Hooks deny rebases and merges into `main`, and ask before other merges, commits, `push`, `pull`, `reset`, `cherry-pick` and creating or deleting branches.
+- Branch kinds are in the policy. Only the developer deletes a work branch. Temporary subagent worktree branches are deleted once integrated, and a staged task branch with `git branch -d` once merged; the hook allows those without asking.
+- **Unattended runs.** While a workflow skill the developer invoked with `afk` holds an unexpired marker (`.claude/afk.local.json`), the rules on creating branches, on commit authorization and on merging relax on that item's branches only (`<item>` and `<item>--...`): you may create the branches the policy names, commit on them without asking (still one commit per commit-level entry), and bring the merge target in. `main`, `push`, `pull`, `reset` and everything else still follow the rules above. Never create or extend the marker outside such a run. The policy lists what still stops an unattended run.
+- The developer writes the MR description. Do not write it or offer to write it; if asked what changed, answer in the conversation.

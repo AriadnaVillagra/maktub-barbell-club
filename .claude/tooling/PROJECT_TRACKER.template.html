@@ -18,7 +18,7 @@
 </head>
 <body>
 <main>
-  <header><h1>Project Architect</h1><p id="subtitle">Development tracker · MVP 1</p></header>
+  <header><h1>Project Architect</h1><p id="subtitle">Development tracker</p></header>
   <section class="stats" aria-label="{{progressLabel}}">
     <div class="stat"><div class="stat-label">{{completedPhases}}</div><div class="stat-value" id="completed">—</div></div>
     <div class="stat"><div class="stat-label">{{progress}}</div><div class="stat-value" id="percentage">—</div><div class="progress-wrap"><div class="progress" id="progress" style="width:0%"></div></div></div>
@@ -52,20 +52,21 @@
     const rows = plan.entries.map(e => `<tr class="${e.level}"><td class="id">${esc(e.id)}</td><td>${esc(e.title)}${e.blockedBy ? `<div class="blocked-by">${esc(f(t.blockedBy, {ids: e.blockedBy}))}</div>` : ''}</td><td><span class="state ${stateClass(e.state)}">${esc(e.state)}</span></td></tr>`).join('');
     return `<div class="plan"><div class="plan-head"><span class="plan-name">${esc(plan.name)}</span><span class="plan-meta">${esc(meta)}</span></div>${rows ? `<table>${rows}</table>` : ''}${plan.usage ? planUsage(plan.usage) : ''}</div>`;
   };
-  $('subtitle').textContent = f(t.subtitle, {title: data.title});
+  $('subtitle').textContent = [t.subtitle, data.title].filter(Boolean).join(' · ');
   $('completed').textContent = `${data.completed} / ${data.total}`;
   $('percentage').textContent = `${data.percentage}%`;
   $('progress').style.width = `${data.percentage}%`;
   $('next').textContent = data.nextPhase;
   $('phase-heading').textContent = `${t.phasesHeading} (${data.total})`;
   if (data.warnings.length) $('warnings').innerHTML = `<div class="notice"><strong>${t.reviewDocs}</strong><ul>${data.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`;
-  $('phases').innerHTML = data.phases.map(p => {
+  $('phases').innerHTML = data.phases.map((p, index) => {
+    const stageHeading = p.stage && p.stage !== data.phases[index - 1]?.stage ? `<h2 class="section-title">${esc(p.stage)}</h2>` : '';
     const checks = p.checks.length ? `<h3>${t.checks}</h3><ul class="checks">${p.checks.map(c=>`<li class="${c.done?'done':''}">${esc(c.text)}</li>`).join('')}</ul>` : '';
     const blocks = [ [t.objective,p.objective], [t.dependencies,p.dependencies], [t.tasksHeading,p.tasks], [t.blockers,p.blockers], [t.nextSteps,p.nextSteps], [t.criteria,p.criteria], [t.configuration,p.configuration], [t.notes,p.notes] ];
     const content = blocks.filter(([,v])=>v).map(([label,value])=>`<h3>${label}</h3><p>${esc(value)}</p>`).join('');
     const plans = p.plans.length ? `<h3>${t.activePlans}</h3>${p.plans.map(renderPlan).join('')}` : '';
     const badge = p.plans.length ? `<span class="plan-meta">${p.plans.length} ${p.plans.length === 1 ? t.plan : t.plans}</span>` : '';
-    return `<details class="phase"${p.plans.length ? ' open' : ''}><summary><span class="phase-num">${String(p.number).padStart(2,'0')}</span><span class="phase-name">${esc(p.name)}</span>${badge}<span class="state ${stateClass(p.state)}">${esc(p.state)}</span></summary><div class="details">${plans}${checks}${content || (plans ? '' : `<p class="empty">${t.noDetails}</p>`)}</div></details>`;
+    return `${stageHeading}<details class="phase"${p.plans.length ? ' open' : ''}><summary><span class="phase-num">${String(p.number).padStart(2,'0')}</span><span class="phase-name">${esc(p.name)}</span>${badge}<span class="state ${stateClass(p.state)}">${esc(p.state)}</span></summary><div class="details">${plans}${checks}${content || (plans ? '' : `<p class="empty">${t.noDetails}</p>`)}</div></details>`;
   }).join('');
   if (data.otherPlans.length) $('other-plans').innerHTML = `<h2 class="section-title">${f(t.otherPlans, {count: data.otherPlans.length})}</h2>${data.otherPlans.map(renderPlan).join('')}`;
   if (data.usage.length) $('usage').innerHTML = `<h2 class="section-title">${t.usageHeading}</h2><div class="plan">${usageTable(t.branch, data.usage, u => u.branch)}<div class="plan-meta" style="padding:6px 12px">${esc(f(t.priceDate, {date: data.priceDate}))}</div></div>`;

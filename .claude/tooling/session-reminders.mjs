@@ -18,6 +18,6 @@ function readReminders() {
 const reminders = readReminders();
 if (reminders) {
   process.stdout.write(
-    `Pending reminders from .claude/REMINDERS.md. Tell the developer once, then delete each delivered item:\n${reminders}\n`,
+    `Pending reminders from .claude/REMINDERS.md. Tell the developer once, then delete each delivered item (leave the file empty when none remain):\n${reminders}\n`,
   );
 }

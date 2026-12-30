@@ -1,25 +1,31 @@
-# Desarrollo
+---
+paths:
+  - "**/*.{ts,tsx,js,jsx,mjs,cjs,vue,svelte,cs,py,go,rs,java,kt,swift,dart,rb,php,c,cpp,h,hpp}"
+  - "**/.env.example"
+---
 
-- Escribe código, identificadores y comentarios en inglés.
-- Mantén los componentes y módulos pequeños, cohesivos y reutilizables. Ningún archivo supera las 700 líneas: si se acerca, divídelo por responsabilidad.
-- Cada función hace una sola cosa y su nombre describe la intención. Evita abreviaturas y nombres genéricos (`data`, `utils`, `handle`, `manager`).
-- La lógica de negocio y las decisiones del dominio viven en casos de uso (capa de aplicación), nunca en la UI. Los componentes visuales solo muestran datos y delegan acciones.
-- No dupliques código: antes de crear algo, busca si ya existe y reutilízalo. Si tu cambio repetiría lógica existente, extráela a un lugar compartido.
-- No dejes código muerto, comentado ni trazas de depuración.
-- Antes de incorporar dependencias, comprueba que no dupliquen funcionalidades existentes.
-- Antes de eliminar código aparentemente no utilizado, comprueba sus referencias y dependencias.
-- No refactorices código ajeno a la tarea; informa las oportunidades de mejora relevantes.
-- Prioriza soluciones simples y evita complejidad innecesaria.
-- Los comentarios tienen como máximo dos líneas y solo se escriben cuando aportan información relevante. Las justificaciones y el historial van en la documentación, no en el código.
-- Escribe tests nuevos solo cuando se pidan. Ejecutar los tests existentes sigue siendo obligatorio.
-- `.env.example` contiene solo los nombres de las variables, sin valores ni comentarios.
+# Development
 
-## Nombres
+- Write code, identifiers and comments in English.
+- Keep components and modules small, cohesive and reusable. No file exceeds 700 lines: if one gets close, split it by responsibility.
+- Each function does one thing and its name describes the intent. Avoid abbreviations and generic names (`data`, `utils`, `handle`, `manager`).
+- Business logic and domain decisions live in use cases (application layer), never in the UI. Visual components only display data and delegate actions.
+- Do not duplicate code: before creating something, check whether it already exists and reuse it. If your change would repeat existing logic, extract it to a shared place.
+- Do not leave dead code, commented-out code or debug traces.
+- Before adding dependencies, check that they do not duplicate existing functionality.
+- Before removing apparently unused code, check its references and dependencies.
+- Do not refactor code unrelated to the task; report relevant improvement opportunities.
+- Prefer simple solutions and avoid unnecessary complexity.
+- Comments are at most two lines and are written only when they add relevant information. Justifications and history go in the documentation, not in the code.
+- Write new tests only when asked. Running the existing tests is still mandatory.
+- `.env.example` contains only the variable names, without values or comments.
 
-- Las funciones y los métodos se nombran con un verbo (`createProject`, `validatePath`); las clases, los tipos y las interfaces, con un sustantivo (`ProjectRepository`). Excepciones: los componentes de UI son sustantivos (`ProjectCard`) y los hooks empiezan con `use`.
-- Los booleanos llevan prefijo `is`, `has`, `can` o `should` (`isValid`, `hasChildren`).
-- Las colecciones van en plural (`projects`) y sus elementos en singular (`project`), sin sufijos como `List` o `Array`.
-- Cada verbo tiene un solo significado en todo el código y no se usan como sinónimos. Por ejemplo: `get` es síncrono y barato, `fetch` va a la red y `load` lee de disco o base de datos.
-- Los conceptos del dominio usan siempre el término del glosario del proyecto, traducido de una sola forma y sin sinónimos.
-- camelCase para variables y funciones; PascalCase para clases, tipos y componentes; UPPER_SNAKE_CASE para constantes globales. Las interfaces no llevan prefijo `I`.
-- Si un número tiene unidad, la unidad va en el nombre (`timeoutMs`, `maxSizeBytes`).
+## Naming
+
+- Functions and methods are named with a verb (`createProject`, `validatePath`); classes, types and interfaces with a noun (`ProjectRepository`). Exceptions: UI components are nouns (`ProjectCard`) and hooks start with `use`.
+- Booleans take the prefix `is`, `has`, `can` or `should` (`isValid`, `hasChildren`).
+- Collections are plural (`projects`) and their elements singular (`project`), without suffixes such as `List` or `Array`.
+- Each verb has a single meaning across the whole codebase and verbs are not used as synonyms. For example: `get` is synchronous and cheap, `fetch` goes to the network and `load` reads from disk or a database.
+- Domain concepts always use the term from the project glossary, translated one way only and without synonyms.
+- camelCase for variables and functions; PascalCase for classes, types and components; UPPER_SNAKE_CASE for global constants. Interfaces have no `I` prefix.
+- If a number has a unit, the unit goes in the name (`timeoutMs`, `maxSizeBytes`).

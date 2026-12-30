@@ -1,7 +1,7 @@
 ---
 name: workflow-design
-description: Design stage of a piece of work. Settles what should be true when it is done, what has to change to get there, and how it is accepted. Use once an item has its item document and findings, before breakdown. When the moment fits, suggest it and ask before running it.
-argument-hint: <item name>
+description: Design stage of a piece of work. Settles what should be true when it is done, what has to change to get there, and how it is accepted, then has the written design challenged by a clean-context review. Use once an item has its item document and findings, before breakdown. When the moment fits, suggest it and ask before running it.
+argument-hint: <item name> [afk]
 ---
 
 # Workflow Design
@@ -9,27 +9,28 @@ argument-hint: <item name>
 Turn a researched starting position into a settled design: what should be true when the work is done, what has to change to get there, and what accepting it means. Or conclude that the work will not be executed.
 
 **Input:** an item folder in `$ACTIVE_WORK_ROOT` holding the item document and the findings. If either is missing, say so and ask whether to proceed on the developer's own account or have it established first; that account then stands in for the evidence, and its claims go to verification rather than into the design as fact. Do not survey the project to replace it.
-**Output:** the design document and a confirmed magnitude on the item document, or a no-op resolution.
+**Output:** the design document, reviewed, and a confirmed magnitude on the item document, committed on the work branch; or a no-op resolution.
 
 ## Parameters
 
 Resolve before anything else.
 
-- **`$WORKFLOW_POLICY`**: read it and, of the files it links, only the design questions and the magnitude scale. Its Roles section resolves the documents this skill names (item document, findings, design notes, design document), the design questions with the families and the required sections of the design document, the magnitude scale, the no-op conditions and the model tiers. If the policy does not establish the question families, ask for them and do not improvise a set.
+- **`$WORKFLOW_POLICY`**: read it and, of the files it links, only the design questions and the magnitude scale. Its Roles section resolves the documents this skill names (item document, findings, design notes, design document, design review), the design questions with the families and the required sections of the design document, the magnitude scale, the no-op conditions, the unattended-run rules and the model tiers. If the policy does not establish the question families, ask for them and do not improvise a set.
 - **`$BACKLOG_ROOT`** and **`$ACTIVE_WORK_ROOT`**: the proposed-work and active-work locations.
-- **Project documents**: the design intent location, the debt register and the glossary, as the policy's Roles section says to resolve them.
-- **`$WORKFLOW_FANOUT`**: whether verification may be delegated to subagents, as the policy defines its values.
+- **Project documents**: the decisions document, the documentation root and the debt register, as the policy's Roles section says to resolve them.
+- **`$WORKFLOW_FANOUT`**: whether verification and the design review may be delegated to subagents, as the policy defines its values.
+- **`afk`**: whether this run is unattended, from the last argument; attended by default. Interrogation needs the developer, so an unattended design says so and stops without writing anything.
 - **Usage budget**: ask, as one multiple-choice question, whether what remains covers this whole stage. If it does not, stop before writing anything.
 
-Choose every subagent's tier by what it costs to be wrong, as the policy's model table says, and state the choice when dispatching.
+Choose every subagent's tier by what it costs to be wrong, as the policy's model table says, and state the model and effort when dispatching.
 
 ## 1. Orient
 
-Read the item document and the findings. Do not re-establish what they already record.
+Check that the current branch is the item's work branch; if it is not, switch to it, and if it does not exist, stop and ask. Read the item document and the findings. Do not re-establish what they already record.
 
-Before asking anything, note privately: parts of the intent that state a wish rather than a checkable state, scope boundaries never stated, decisions presented as obvious, claims the findings do not cover, and terms that are missing from the glossary or used against it.
+Before asking anything, note privately: parts of the intent that state a wish rather than a checkable state, scope boundaries never stated, decisions presented as obvious, and claims the findings do not cover.
 
-Open the design notes in the item folder, in two parts: one section per question family, then the list of required design document sections with a status each (`settled`, `short`, `parked`). The notes are deleted when the design document is written.
+Open the design notes in the item folder, in two parts: one section per question family, then the list of required design document sections with a status each (`settled`, `short`, `parked`). The notes are kept through the design review and deleted when it is settled.
 
 ## 2. Interrogation
 
@@ -72,24 +73,37 @@ Write the design document into the item folder with every section the policy req
 
 Describe changes by the parts of the project and the interfaces they touch, and the nature of each change. Keep the relations between them in the kinds the policy distinguishes: a change that must merely exist before another, apart from a change whose design holds only while an earlier one turns out as intended. No ordering of the work, no slicing, no file or symbol inventory, no code.
 
-Then:
-
-- Record the confirmed magnitude on the item document, replacing what it held.
-- Delete the design notes. Leave the findings in place.
-- If the design intent will outlive the work, say so and recommend moving it to the design intent location. Terms the design introduced or redefined are recommended for the glossary the same way. The move is the developer's call.
-
-Write nothing else: not any level of the breakdown, not the tracker, not the branch or workspace.
+Record the confirmed magnitude on the item document, replacing what it held. Keep the design notes for the review and leave the findings in place. Then go to step 6.
 
 ## 5b. The work is a no-op
 
-Resolve against the no-op condition named at convergence, producing every artifact the policy prescribes for it and no others.
+The no-op is the developer's decision. Present the resolution the policy prescribes for the condition named at convergence, every artifact it calls for and no others, and write it only on the developer's word, on the branch they name.
 
 - A new debt register entry outlives the item and is read by people without this context: where fan-out is allowed, delegate it to the strong tier.
-- An account for the developer to carry to their team is evidenced, not impressionistic.
 
-Then tell the developer the item folder is no longer needed and leave its removal, and any decision to stage or escalate, to them.
+Then tell the developer the item folder and the work branch are no longer needed. Removing them is theirs, by hand, and so is reverting the plan if it was already merged into the target.
+
+## 6. Design review
+
+The design document now exists, so have it challenged by a reviewer that took no part in the interrogation: the review tests the document, not the reasoning that produced it. Dispatch one clean-context subagent on the tier the policy's Roles section gives the design review. Without fan-out, run the pass in the main conversation and say plainly that it cannot be fully independent.
+
+Give it the design document, the findings and the design notes, and nothing of this conversation; it must not search outside the repository. It returns specific concerns, not rewrites, on three things:
+
+- **Fidelity:** decisions the interrogation settled that the document lost or softened, and commitments the document makes that neither the interrogation nor the findings support.
+- **Internal consistency:** sections that contradict one another: a desired state at odds with a constraint, an acceptance that does not match the outcome, an open question answered elsewhere.
+- **Project-context conflict:** the design against the findings, the existing structure, other active items the findings named, and any recorded intent, decision or debt it would violate.
+
+Put each concern to the developer. Nothing is applied without their decision, with no exception for an obvious fix. A fidelity or consistency gap returns to interrogation; a project-context conflict returns to verification; a concern the developer judges unfounded is recorded in the notes as considered and dismissed, not dropped.
+
+When every concern is resolved:
+
+- Delete the design notes.
+- Commit the design document and the item document on the work branch, as `version-control.md` says.
+
+Write nothing else: not any level of the breakdown and not the tracker.
 
 ## Boundaries
 
 - Design never moves work between `$BACKLOG_ROOT` and `$ACTIVE_WORK_ROOT`, and never decides whether work is taken up.
-- Design does not survey the project. It verifies specific claims raised in interrogation.
+- Design does not survey the project. It verifies specific claims raised in interrogation and has the written design reviewed before it is settled.
+- It never writes to the protected branch.

@@ -1,10 +1,10 @@
-# Entorno de desarrollo
+# Development environment
 
-- Pregunta antes de arrancar un servidor de desarrollo o la aplicación para probar. Si la desarrolladora lo autoriza, detenlo al terminar y comprueba por puerto que se haya detenido.
-- Un servidor que ya estaba en ejecución pertenece a la desarrolladora: no lo detengas ni lo reinicies salvo que lo pida.
-- Detén los demás procesos que hayas iniciado cuando ya no sean necesarios.
-- Solicita autorización antes de instalar o actualizar dependencias.
-- Antes de eliminar una dependencia, demuestra que no se utiliza: registra el resultado del typecheck como línea base, elimínala y compara. El razonamiento sobre la configuración no es evidencia suficiente. Solicita autorización antes de eliminarla.
-- Solicita autorización antes de modificar archivos `.env`.
-- Puedes modificar otros archivos de configuración cuando la tarea lo requiera, pero informa qué cambiaste y por qué.
-- Utiliza los gestores de paquetes y comandos establecidos por el proyecto.
+- Ask before starting a development server or the application for testing. If the developer authorizes it, stop it when you finish and check by port that it has stopped.
+- A server that was already running belongs to the developer: do not stop or restart it unless asked.
+- Stop the other processes you started once they are no longer needed.
+- Ask for authorization before installing or updating dependencies.
+- Before removing a dependency, prove that it is unused: record the typecheck result as a baseline, remove it and compare. Reasoning about the configuration is not sufficient evidence. Ask for authorization before removing it.
+- Ask for authorization before modifying `.env` files. A hook enforces it.
+- You may modify other configuration files when the task requires it, but report what you changed and why.
+- Use the package managers and commands established by the project.

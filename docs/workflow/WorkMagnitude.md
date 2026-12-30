@@ -24,7 +24,8 @@ Take the smallest magnitude that fits. Size by the outcome, not by the number of
 When a level will not fit inside its parent, the work stops at that point:
 
 - An issue that will not fit in its task.
-- A task that will not fit in one reviewable commit.
+- A commit-level entry that will not fit in one reviewable commit.
+- A merge-level entry that will not fit in one MR a reviewer can evaluate.
 - A story that will not fit in one review.
 
 Report what does not fit and return to `/workflow-design` to re-size. Never stretch a level past its definition to absorb the overflow, and never rename what is already written.

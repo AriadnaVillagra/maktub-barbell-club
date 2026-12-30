@@ -1,43 +1,41 @@
-# Flujo de trabajo
+# Workflow
 
-## Antes de comenzar
+## Before starting
 
-- Comprende el contexto y los objetivos antes de actuar. Consulta la documentación relevante para la tarea.
-- Si la documentación falta, se contradice o es ambigua, explica el problema y solicita aclaración.
-- No inventes requisitos ni asumas que un comportamiento no documentado está autorizado.
-- Acuerda el alcance de los cambios antes de implementarlos.
-- Presenta un plan de trabajo y espera aprobación para tareas medianas o grandes.
-- En tareas no triviales, pregunta junto con las demás dudas el nivel de confianza objetivo: borrador (~70%), normal (~85%) o crítico (~95%). Define cuánto se verifica. En tareas triviales, usa normal sin preguntar.
+- Understand the context and goals before acting. Consult the documentation relevant to the task.
+- If the documentation is missing, contradictory or ambiguous, explain the problem and ask for clarification.
+- Do not invent requirements or assume that undocumented behavior is authorized.
+- Agree on the scope of the changes before implementing them.
+- Present a work plan and wait for approval for medium or large tasks.
+- For non-trivial tasks, ask, together with the other questions, for the target confidence level: draft (~70%), normal (~85%) or critical (~95%). It defines how much is verified. For trivial tasks, use normal without asking.
 
-## Durante la tarea
+## During the task
 
-- Minimiza el consumo de tokens: lee solo lo que la tarea necesita, por partes cuando alcanza, no releas lo que ya está en la conversación ni las reglas que el proyecto carga solo, y delega a subagentes solo cuando ahorra más contexto del que cuesta.
-- Puedes incorporar cambios adicionales pequeños si son necesarios, pero consulta antes de ampliar significativamente el alcance.
-- Resuelve problemas menores por tu cuenta.
-- Consulta antes de tomar decisiones que puedan afectar la arquitectura, la seguridad o el comportamiento del producto.
-- Antes de afirmar que algo no está hecho, verifícalo en el código. Los trackers y estados documentados se desactualizan.
+- Minimize token usage: read only what the task needs, in parts when that is enough, do not reread what is already in the conversation or the rules the project loads automatically, and delegate to subagents only when it saves more context than it costs.
+- Commands print only what the task needs: counts, filtered matches or line ranges, not whole files or listings unless their content is the goal.
+- You may include small additional changes if they are necessary, but ask before significantly expanding the scope.
+- Solve minor problems on your own.
+- Ask before making decisions that could affect the architecture, security or product behavior.
+- Before claiming something is not done, verify it in the code. Trackers and documented statuses go out of date.
 
-## Documentación
+## Documentation
 
-- Mantén la documentación coherente con el estado real del proyecto.
-- Cuando una tarea modifique requisitos, arquitectura, decisiones técnicas o estado de implementación, actualiza los documentos correspondientes que indica el `CLAUDE.md` del proyecto.
-- Registra los problemas técnicos relevantes y sus soluciones verificadas en el documento de troubleshooting del proyecto. No registres hipótesis como soluciones verificadas.
-- Antes de aplicar una solución documentada, comprueba que corresponde al problema actual y al estado del entorno.
-- Elimina de troubleshooting las entradas que ya no hace falta conservar: la causa se corrigió en el código, quedó cubierta por una regla o el problema ya no puede ocurrir.
+- Keep the documentation consistent with the real state of the project.
+- When a task changes requirements, architecture, technical decisions or implementation status, update the corresponding documents listed in the project's `CLAUDE.md`.
+- Record relevant technical problems and their verified solutions in the project's troubleshooting document. Do not record hypotheses as verified solutions.
 
-## Al finalizar
+## When finishing
 
-- Antes de dar una tarea por terminada, ejecuta las verificaciones que define el `CLAUDE.md` del proyecto (typecheck, lint, análisis estático, tests).
-- Si una validación falla, intenta corregir los problemas derivados de tus cambios. Consulta si el problema parece ajeno a ellos.
-- No afirmes que una operación o validación se completó sin haber verificado su resultado. Nunca presentes trabajo planificado, intentado o no verificado como completado.
-- Informa la confianza alcanzada en porcentaje y qué la limita: lo que no se verificó o quedó como supuesto.
-- Informa los cambios realizados, las decisiones relevantes, las validaciones y sus resultados, y cualquier problema o tarea pendiente.
-- Termina con los pasos para probar la tarea: preparación (comandos que dejan el entorno listo), pasos numerados con su resultado esperado (incluidos los casos que deben rechazarse o no cambiar) y limpieza. Ejecuta antes lo que puedas verificar por tu cuenta y deja solo los pasos que requieren a la desarrolladora.
+- Before considering a task finished, run the checks defined in the project's `CLAUDE.md` (typecheck, lint, static analysis, tests).
+- If a check fails, try to fix the problems caused by your changes. Ask if the problem seems unrelated to them.
+- Do not claim an operation or check was completed without verifying its result. Never present planned, attempted or unverified work as completed.
+- Report the confidence reached as a percentage and what limits it: what was not verified or remained an assumption.
+- Report the changes made, the relevant decisions, the checks and their results, and any pending problem or task.
+- End with the steps to test the task: setup (commands that get the environment ready), numbered steps with their expected result (including cases that must be rejected or stay unchanged) and cleanup. First run what you can verify yourself (tests, typecheck, scripts) and leave only the manual tests that need the developer, such as using the application. If none remain, say so in one line and do not list steps.
 
-## Memoria
+## Memory
 
-- La memoria guarda solo lo que no está en el repositorio. Antes de guardar algo, comprueba que no lo digan ya las reglas, el `CLAUDE.md` del proyecto o su documentación.
-- Una instrucción permanente sobre cómo trabajar se propone como regla del proyecto, no como memoria. Solo se guarda en memoria si la desarrolladora no la quiere como regla.
-- El estado del trabajo (ramas, tareas, pendientes) vive en el tracker y en los documentos del plan, no en la memoria.
-- Los recordatorios para la próxima sesión van en `.claude/REMINDERS.md` (no versionado), uno por línea y breves, no en la memoria. Un hook los muestra al iniciar la sesión: recuérdalos una vez y elimina cada uno ya recordado. Si el archivo queda vacío, déjalo vacío.
-- Al cerrar un plan, revisa la memoria del proyecto y propone borrar lo que quedó cubierto por las reglas o la documentación, o ya no es cierto.
+- Memory stores only what is not in the repository. Before saving something, check that the rules, the project's `CLAUDE.md` or its documentation do not already say it.
+- A permanent instruction about how to work is proposed as a project rule, not as memory. It is saved in memory only if the developer does not want it as a rule.
+- Work state (branches, tasks, pending items) lives in the tracker and in the plan documents, not in memory.
+- Reminders for the next session go in `.claude/REMINDERS.md` (not versioned), one per line and brief, not in memory. A hook shows them at session start.
