@@ -54,20 +54,22 @@ List<PlanSet> removeSet(List<PlanSet> sets, int index) =>
           if (i != index) s,
       ];
 
-/// [p] with sets, note, timer and bar replaced (null clears the last three); the exercise is kept. A blank
-/// note is stored as null.
+/// [p] with sets, note, timer and bar replaced (null clears the last three); the exercise is kept, and so are the
+/// muscles to stretch unless [muscleGroupIds] is given. A blank note is stored as null.
 Prescription prescriptionWith(
   Prescription p, {
   required List<PlanSet> sets,
   required String? note,
   required String? timerId,
   required double? barKg,
+  List<String>? muscleGroupIds,
 }) => Prescription(
   exerciseId: p.exerciseId,
   sets: sets,
   note: note == null || note.trim().isEmpty ? null : note.trim(),
   timerId: timerId,
   barKg: barKg,
+  muscleGroupIds: muscleGroupIds ?? p.muscleGroupIds,
 );
 
 /// Kilos per athlete in a set in kilos (Ari, 2026-11-21, `athlete_kg.dart` in maktub_core): in a plan for several

@@ -10,6 +10,7 @@ import '../../access/presentation/providers.dart' show canPlanProvider;
 import '../domain/live_session_sync.dart' show LiveStatus;
 import '../domain/session_draft_store.dart' show isLocalSessionId;
 import '../../../core/offline/local_copy_providers.dart';
+import 'plan_ended_notice.dart';
 import 'providers.dart';
 import 'session_block_card.dart';
 import 'session_calendar_view.dart';
@@ -313,7 +314,7 @@ class _SessionBodyState extends ConsumerState<_SessionBody> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        '${plan.name} · ciclo ${location.cycle} · semana ${location.week}',
+                        '${plan.name} · semana ${location.week}',
                         key: const Key('session-location'),
                         style: context.textos.labelLarge,
                       ),
@@ -339,6 +340,10 @@ class _SessionBodyState extends ConsumerState<_SessionBody> {
                     ],
                   ),
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Espacio.s),
+                child: PlanEndedNotice(data: data),
               ),
               if (_picking)
                 Padding(

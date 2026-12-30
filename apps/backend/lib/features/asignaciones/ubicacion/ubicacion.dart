@@ -13,8 +13,8 @@ import 'ubicacion_store.dart';
 /// assignment. Needs [Accion.verCatalogoYPlanes]. Responses (200):
 ///
 /// - with an active assignment:
-///   `{"fecha": "yyyy-MM-dd", "asignacion": {"id", "planId", "fechaInicio"}, "ciclo": 1.., "semana": 1..4}`;
-///   a date before `fechaInicio` is cycle 1, week 1 (as `UbicacionEnCiclo` defines it).
+///   `{"fecha": "yyyy-MM-dd", "asignacion": {"id", "planId", "fechaInicio"}, "ciclo": 1, "semana": 1..4}`;
+///   a date before `fechaInicio` is week 1 and one after the four weeks is week 4 (as `UbicacionEnCiclo` defines it).
 /// - with none (never assigned, or the assignment ended): `{"fecha": "yyyy-MM-dd", "asignacion": null}`.
 ///
 /// Only cycle and week: the day is not decided here (D13). 400 if `fecha` is missing or malformed, 404 if the

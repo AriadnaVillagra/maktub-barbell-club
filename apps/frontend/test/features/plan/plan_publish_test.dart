@@ -318,7 +318,7 @@ void main() {
       repo.publishFailure = const ErrorDeApi('Sin permiso.', estado: 403);
       await tester.tap(publishButton);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('plan-publish-error')), findsOneWidget);
+      expect(find.byKey(const Key('plan-publish-problems')), findsOneWidget);
       expect(find.text('Sin permiso.'), findsOneWidget);
 
       repo.publishFailure = StateError('boom');
@@ -329,7 +329,7 @@ void main() {
       repo.publishFailure = null;
       await tester.tap(publishButton);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('plan-publish-error')), findsNothing);
+      expect(find.byKey(const Key('plan-publish-problems')), findsNothing);
       expect(status(tester), 'Publicado');
     });
   });

@@ -1,9 +1,16 @@
-# Arquitectura
+---
+paths:
+  - "**/*.{ts,tsx,js,jsx,mjs,cjs,vue,svelte,cs,py,go,rs,java,kt,swift,dart,rb,php,c,cpp,h,hpp}"
+  - "docs/architecture/**"
+  - "**/DECISIONS.md"
+---
 
-- Respeta la arquitectura y las decisiones técnicas documentadas y aprobadas.
-- Mantén la separación de responsabilidades y los límites entre capas.
-- Respeta la organización por features y la estructura del monorepo.
-- Evita dependencias innecesarias y acoplamientos entre módulos.
-- No introduzcas patrones, capas o abstracciones sin justificación.
-- No modifiques decisiones arquitectónicas aprobadas sin autorización.
-- Si detectas una limitación arquitectónica real, presenta una propuesta antes de implementarla.
+# Architecture
+
+- Respect the documented and approved architecture and technical decisions.
+- Keep the separation of responsibilities and the boundaries between layers.
+- Respect the feature-based organization and the monorepo structure.
+- Avoid unnecessary dependencies and coupling between modules.
+- Do not introduce patterns, layers or abstractions without justification.
+- Do not change approved architectural decisions without authorization.
+- If you find a real architectural limitation, present a proposal before implementing it.

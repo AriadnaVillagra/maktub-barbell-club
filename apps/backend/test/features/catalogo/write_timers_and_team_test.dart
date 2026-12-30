@@ -299,7 +299,7 @@ void main() {
       final store = _FakeTeams();
       final body = {
         'barras': [{'kg': 15, 'cantidad': 1}],
-        'discos': [],
+        'discos': [{'kg': 10, 'cantidad': 1}],
       };
       const coach = ClubContext(clubId: 'club-a', userId: 'c', roles: {Rol.coach, Rol.atleta}, clubType: TipoClub.club);
       expect((await _call(coach, (c) => saveTeamEndpoint(c, store: store), 'PUT', body)).statusCode, HttpStatus.forbidden);

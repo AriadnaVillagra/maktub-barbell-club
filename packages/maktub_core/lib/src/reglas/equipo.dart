@@ -3,20 +3,15 @@ import '../modelos/json.dart';
 
 /// Problemas de un equipo (F2 §5): se devuelven en vez de lanzar.
 enum EquipoProblem {
-  /// El inventario no tiene ninguna barra.
-  noBars,
+  /// El inventario no tiene ningun equipo.
+  noEquipment,
 
-  /// Alguna barra no pesa más de 0.
-  barNotPositive,
+  /// Alguna barra o disco no pesa más de 0. La pantalla no deja cargarlo: solo llega por fuera de la app.
+  weightNotPositive,
 
-  /// Algún disco no pesa más de 0.
-  plateNotPositive,
-
-  /// Dos filas de barra con el mismo peso: se suman en una con más cantidad.
-  duplicateBar,
-
-  /// Dos filas de disco con el mismo peso: se suman en una con más pares.
-  duplicatePlate,
+  /// Dos filas de barra, o dos de disco, con el mismo peso. La pantalla las suma en una: solo llega por fuera
+  /// de la app.
+  duplicateWeight,
 
   /// Alguna cantidad está fuera de 1..[maxCantidadInventario].
   quantityOutOfRange,
@@ -43,13 +38,16 @@ class ItemInventario {
 
   ItemInventario conCantidad(int nueva) => ItemInventario(kg, nueva);
 
-  factory ItemInventario.fromJson(Json j) =>
-      ItemInventario((j['kg'] as num).toDouble(), (j['cantidad'] as num? ?? 1).toInt());
+  factory ItemInventario.fromJson(Json j) => ItemInventario(
+    (j['kg'] as num).toDouble(),
+    (j['cantidad'] as num? ?? 1).toInt(),
+  );
 
   Json toJson() => {'kg': kg, 'cantidad': cantidad};
 
   @override
-  bool operator ==(Object other) => other is ItemInventario && other.kg == kg && other.cantidad == cantidad;
+  bool operator ==(Object other) =>
+      other is ItemInventario && other.kg == kg && other.cantidad == cantidad;
 
   @override
   int get hashCode => Object.hash(kg, cantidad);
@@ -98,7 +96,8 @@ class Equipo implements DelClub {
   ];
 
   /// El estándar como equipo de [clubId]: lo que se crea o se asume para un club sin equipo propio.
-  factory Equipo.estandarDe(String clubId, {Auditoria? auditoria}) => Equipo(clubId: clubId, auditoria: auditoria);
+  factory Equipo.estandarDe(String clubId, {Auditoria? auditoria}) =>
+      Equipo(clubId: clubId, auditoria: auditoria);
 
   @override
   final String clubId;
@@ -111,7 +110,9 @@ class Equipo implements DelClub {
   final List<ItemInventario> discos;
 
   /// La barra que se usa si un ejercicio no indica otra: la más pesada. 0 si no hay barras.
-  double get barraKg => barras.isEmpty ? 0 : barras.map((b) => b.kg).reduce((a, b) => a > b ? a : b);
+  double get barraKg => barras.isEmpty
+      ? 0
+      : barras.map((b) => b.kg).reduce((a, b) => a > b ? a : b);
 
   /// Todos los totales armables con la barra por defecto, de menor a mayor.
   late final List<double> cargables = cargablesCon(barraKg);
@@ -121,7 +122,9 @@ class Equipo implements DelClub {
   /// [noBarKg] means the exercise uses no bar.
   double barraPara(double? pedida) {
     if (pedida == noBarKg) return noBarKg;
-    return pedida != null && barras.any((b) => b.kg == pedida) ? pedida : barraKg;
+    return pedida != null && barras.any((b) => b.kg == pedida)
+        ? pedida
+        : barraKg;
   }
 
   /// Todos los totales armables con una barra de [barra] kg, de menor a mayor.
@@ -139,10 +142,16 @@ class Equipo implements DelClub {
       };
     }
     final base = (barra * 1000).round();
-    return ([for (final lado in porLado) base + 2 * lado]..sort()).map((g) => g / 1000).toList();
+    return ([
+      for (final lado in porLado) base + 2 * lado,
+    ]..sort()).map((g) => g / 1000).toList();
   }
 
-  Equipo copyWith({List<ItemInventario>? barras, List<ItemInventario>? discos, Auditoria? auditoria}) => Equipo(
+  Equipo copyWith({
+    List<ItemInventario>? barras,
+    List<ItemInventario>? discos,
+    Auditoria? auditoria,
+  }) => Equipo(
     clubId: clubId,
     barras: barras ?? this.barras,
     discos: discos ?? this.discos,
@@ -151,15 +160,18 @@ class Equipo implements DelClub {
 
   /// Valida el inventario. Vacío si es válido.
   List<EquipoProblem> validar() {
-    bool repite(List<ItemInventario> items) => items.map((i) => i.kg).toSet().length != items.length;
-    bool fueraDeRango(ItemInventario i) => i.cantidad < 1 || i.cantidad > maxCantidadInventario;
+    bool fueraDeRango(ItemInventario i) =>
+        i.cantidad < 1 || i.cantidad > maxCantidadInventario;
+    bool sinPeso(ItemInventario i) => !(i.kg > 0);
+    bool repite(List<ItemInventario> items) =>
+        items.map((i) => i.kg).toSet().length != items.length;
     return [
-      if (barras.isEmpty) EquipoProblem.noBars,
-      if (barras.any((b) => !(b.kg > 0))) EquipoProblem.barNotPositive,
-      if (discos.any((d) => !(d.kg > 0))) EquipoProblem.plateNotPositive,
-      if (repite(barras)) EquipoProblem.duplicateBar,
-      if (repite(discos)) EquipoProblem.duplicatePlate,
-      if (barras.any(fueraDeRango) || discos.any(fueraDeRango)) EquipoProblem.quantityOutOfRange,
+      if (barras.isEmpty || discos.isEmpty) EquipoProblem.noEquipment,
+      if (barras.any(sinPeso) || discos.any(sinPeso))
+        EquipoProblem.weightNotPositive,
+      if (repite(barras) || repite(discos)) EquipoProblem.duplicateWeight,
+      if (barras.any(fueraDeRango) || discos.any(fueraDeRango))
+        EquipoProblem.quantityOutOfRange,
       if (discos.length > maxTiposDisco) EquipoProblem.tooManyPlates,
     ];
   }
@@ -173,17 +185,26 @@ class Equipo implements DelClub {
     if (j['barras'] == null && j['discos'] == null) {
       return Equipo(
         clubId: clubId,
-        barras: j['barraKg'] == null ? estandarBarras : [ItemInventario((j['barraKg'] as num).toDouble())],
+        barras: j['barraKg'] == null
+            ? estandarBarras
+            : [ItemInventario((j['barraKg'] as num).toDouble())],
         discos: j['paresDiscos'] == null
             ? estandarDiscos
-            : [for (final d in (j['paresDiscos'] as List)) ItemInventario((d as num).toDouble())],
+            : [
+                for (final d in (j['paresDiscos'] as List))
+                  ItemInventario((d as num).toDouble()),
+              ],
         auditoria: auditoria,
       );
     }
     return Equipo(
       clubId: clubId,
-      barras: [for (final b in listaJson(j['barras'])) ItemInventario.fromJson(b)],
-      discos: [for (final d in listaJson(j['discos'])) ItemInventario.fromJson(d)],
+      barras: [
+        for (final b in listaJson(j['barras'])) ItemInventario.fromJson(b),
+      ],
+      discos: [
+        for (final d in listaJson(j['discos'])) ItemInventario.fromJson(d),
+      ],
       auditoria: auditoria,
     );
   }
@@ -207,7 +228,9 @@ class Equipo implements DelClub {
   /// (decidido por Ari el 2026-11-18).
   double cargableOExacto(double kg, {double? barKg}) {
     final barra = barKg == null ? barraKg : barraPara(barKg);
-    if (barra > 0 && kg < barra - margenBarraVacia) return (kg * 10).round() / 10;
+    if (barra > 0 && kg < barra - margenBarraVacia) {
+      return (kg * 10).round() / 10;
+    }
     return masCercano(kg, barKg: barKg);
   }
 

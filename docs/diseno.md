@@ -52,7 +52,7 @@ Empezamos con un grupo chico (Andi, Ari y algunos más), pero el modelo está pe
    caso normal, no una excepción.
 6. **Multi-club en los datos, un club en la UI.** Todo pertenece a un club. Al principio la
    interfaz asume un solo club, pero los datos no.
-7. **Reglas puras y compartidas.** Los cálculos (cargas, ubicación en el ciclo, orden de
+7. **Reglas puras y compartidas.** Los cálculos (cargas, semana del plan, orden de
    ejecución, fases de temporizador) viven en `maktub_core`, sin I/O, y los usan el frontend
    y el backend por igual.
 
@@ -185,13 +185,13 @@ las mancuernas.
 Plan
 ├── modelos de semana: A, B, C…          (cada uno con 1 a 7 días)
 ├── asignación: semana 1→A, 2→B, 3→B, 4→A (4 posiciones; un modelo puede repetirse)
-└── se repite en ciclos idénticos, sin fin
+└── dura 4 semanas y no se repite
 
 Asignación de plan
 └── plan × atletas (cada uno con desde–hasta) × fecha de inicio (calendario común)
 ```
 
-- **Tipo de plan**: *regular* (entrena, se repite sin fin), *de test* (dura un ciclo y produce
+- **Tipo de plan**: *regular* (entrena), *de test* (produce
   referencias nuevas; ver sección 7) o *histórico* (reconstruido al migrar lo registrado antes de la
   app; no se vuelve a asignar y puede no tener % ni reps, porque el registro viejo no los tenía).
 - **Borrador y versión publicada**: guardar deja un borrador; publicar exige el plan completo y es
@@ -210,10 +210,11 @@ Asignación de plan
 - **Plan**: 4 semanas. Cada semana usa un **modelo de semana**. Las 4 pueden usar el mismo
   modelo, usar 4 distintos o repetir alguno. El patrón de la referencia
   (descarga/carga/carga/descarga) es solo una asignación posible: `A, B, B, A`.
-- **Ciclo**: cada vuelta completa a las 4 semanas. Un plan **se repite sin fin**, hasta que el
-  coach lo desactiva o lo reemplaza, y **todos los ciclos son idénticos**. La progresión sale de
-  actualizar referencias y factores, o de editar el plan. El número de ciclo es parte de la
-  clave del registro: sin él, el ciclo 2 pisaría al 1.
+- **Duración**: un plan **no se repite**. Pasadas las 4 semanas, la asignación sigue activa en la
+  semana 4, para completar días pendientes, y la app avisa que el plan terminó, hasta que el coach
+  asigna otro. Para el mes siguiente se arma un plan nuevo ("Copiar como plan nuevo" ahorra trabajo).
+  El campo `ciclo` de las sesiones queda por compatibilidad: siempre 1, salvo en lo registrado cuando
+  los planes se repetían.
 - **Modelo de semana**: nombre más una lista de **días** (1 a 7).
 - **Día**: nombre opcional más una **lista ordenada de bloques**. Cuántos hay y cuáles son se
   decide al planificar.
@@ -229,6 +230,11 @@ Asignación de plan
   marca, ritmo, zona… Las rampas (8 @ barra → 5 → 3 → 3×3) se representan así, con cada serie
   distinta. Opcionales: nota/RPE (texto libre, no se interpreta), temporizador propio y una barra que
   pisa la del ejercicio.
+  - El editor pide un campo por métrica del ejercicio: reps (o, si no mide reps ni cardio, reps igual),
+    % y kg; para cardio, tiempo y ritmo en mm:ss, distancia en metros, zona y calorías. El % y los kg
+    que vuelven "con peso" a un ejercicio sin carga se ofrecen solo si no es de cardio ni de estiramiento.
+  - Un ejercicio de la categoría estiramiento suma **músculos a estirar** (`gruposMusculares`):
+    grupos musculares elegidos al planificar, que arrancan con los del ejercicio.
 - **Kilos por atleta en la serie** (`porAtleta`): se congelan al planificar, para cada atleta de la
   asignación.
   - En una serie por %, el coach escribe % o kg, y cada atleta con RM queda con su % y sus kg
@@ -280,7 +286,7 @@ sola "serie" de 20 minutos.
 
 ### 3.6 Sesión y registro
 
-- **Sesión**: la ejecución de un día de una asignación (plan, ciclo, semana, día) en una
+- **Sesión**: la ejecución de un día de una asignación (plan, semana, día) en una
   fecha, con los **atletas presentes**. Una sesión ejecuta **un solo plan**. Se sigue desde varios
   dispositivos a la vez.
   - **No se abre a mano**: se crea con la primera escritura (una serie, un valor, un ajuste, una nota
@@ -371,8 +377,7 @@ que cuelga del RM de sentadilla, por ejemplo).
 
 - **Plan anterior planificado**: lo que decía el plan previo, en los mismos términos.
 - **Plan anterior ejecutado**: lo que realmente se hizo con él, sacado del registro, con ajustes,
-  faltas y kilos bajados incluidos. Por defecto se compara el promedio por ciclo, con opción de elegir
-  un ciclo puntual.
+  faltas y kilos bajados incluidos.
 
 "Anterior" es el plan que tuvo antes el grupo elegido. Si el plan todavía no tiene grupo, se elige
 uno para comparar.
@@ -435,11 +440,11 @@ el registro guarda lo que se hizo.
 ### 5.3 En la pantalla
 
 - **Sesión del día y calendario son una pantalla**, con un selector entre las dos vistas. Abre en el
-  día que toca: la fecha da ciclo y semana, y el día es el primero de esa semana que el atleta de la primera
+  día que toca: la fecha da la semana, y el día es el primero de esa semana que el atleta de la primera
   pestaña (el usuario, si está en el plan) no completó; el día 1 si están todos hechos.
   La sesión tiene una pestaña por atleta, y no se eligen presentes (3.6). Cada bloque se colapsa
   desde su cabecera.
-- El **calendario** muestra el ciclo con el estado de cada día **por atleta** (*hecho*, *en curso
+- El **calendario** muestra las 4 semanas con el estado de cada día **por atleta** (*hecho*, *en curso
   n/m*, *pendiente*), con un selector de atleta, en tres vistas que se recuerdan en el dispositivo:
   compacta (solo los ejercicios), tarjetas y detallada.
 - Un atleta también puede abrir un día pendiente por su cuenta para **recuperarlo** fuera de la
@@ -452,6 +457,10 @@ el registro guarda lo que se hizo.
   descanso que corresponde.
 - Una nota por ejercicio y una por sesión. "Volver a lo planificado" es por ejercicio: devuelve kilos
   y reps a lo propuesto y deja las series marcadas como estaban.
+- La nota del coach de cada prescripción se ve debajo del ejercicio en todas las pantallas de la
+  sesión, también en el modo guiado. En el modo guiado, "Más acciones" escribe la nota del ejercicio
+  (preguntando de qué atleta si el paso tiene varios) y la de la sesión; cada tarjeta muestra la nota
+  de su atleta.
 - Los temporizadores del club están siempre a mano, también desde el modo guiado.
 
 ### 5.4 Modo guiado
@@ -515,10 +524,8 @@ entrenamiento, busca producir un número. La referencia nunca lo modeló: el tes
 anotó como un bloque más y los RMs se copiaron a mano.
 
 **Un plan de test es un plan aparte**, de tipo *test*, armado con el mismo editor: semanas de
-preparación y una semana con los días de test. Se diferencia de un plan regular en que:
-
-- **dura un ciclo** y termina, no se repite;
-- tiene **bloques de test**, cuyo resultado produce una referencia nueva.
+preparación y una semana con los días de test. Se diferencia de un plan regular en que
+tiene **bloques de test**, cuyo resultado produce una referencia nueva.
 
 **Formatos de test**:
 
@@ -538,7 +545,7 @@ preparación y una semana con los días de test. Se diferencia de un plan regula
 ```
 asignación regular (activa) ──► pausada ──────────────────────► activa de nuevo, con RMs nuevos
                                    │                              (o terminada, si el coach arma
-                                   └─► asignación de test: 1 ciclo ─┘  un plan nuevo)
+                                   └─► asignación de test ──────────┘  un plan nuevo)
 ```
 
 1. El coach asigna el plan de test al grupo. Si el grupo tenía un plan regular, esa asignación
@@ -566,7 +573,7 @@ desde la ficha del atleta.
 | Área | Qué muestra | Sale de |
 |---|---|---|
 | **Progresión de fuerza** | Referencias a lo largo del tiempo, con los tests marcados; **RM estimado** entre tests a partir de las series registradas (fórmula tipo Epley, que se ajusta con el RPE cuando está) | referencias, series con kg × reps |
-| **Volumen e intensidad** | kg × reps y series por ejercicio, semana y ciclo; % real del RM; distribución de series por zona de intensidad | registro con % real |
+| **Volumen e intensidad** | kg × reps y series por ejercicio, semana y plan; % real del RM; distribución de series por zona de intensidad | registro con % real |
 | **Balance muscular** | Series ponderadas por grupo muscular y por patrón de movimiento; comparación empuje/tracción y pierna/torso | registro + músculos y patrón del catálogo |
 | **Dificultades** | Ejercicios donde el atleta no llega al objetivo, baja kilos a mano, usa ajuste < 100 % o registra RPE alto respecto de lo previsto, de forma repetida | objetivo vs. hecho, ajustes, RPE |
 | **Adherencia** | Días hechos, recuperados y faltas por atleta y por plan | estado de los días |
@@ -575,8 +582,8 @@ desde la ficha del atleta.
 **Cómo llegan**:
 
 - **Panel a demanda**: gráficos filtrables por atleta, ejercicio, grupo muscular y período.
-- **Resumen de ciclo**: al cerrar cada ciclo de 4 semanas, un resumen por atleta con volumen,
-  intensidad, balance, dificultades y adherencia, comparado con el ciclo anterior.
+- **Resumen de plan**: al terminar las 4 semanas de un plan, un resumen por atleta con volumen,
+  intensidad, balance, dificultades y adherencia, comparado con el plan anterior.
 - **Resumen post-sesión**: al terminar una sesión, cada atleta ve lo que hizo contra lo planeado.
 - **Exportación a CSV** del historial (decisión P9).
 
@@ -627,13 +634,13 @@ Unidades de trabajo para planificar. Cada una se puede detallar después como í
 | F4 | **Reglas de carga y objetivos** | Objetivo por métrica: `RM × factor × % plan` al cargable más cercano, kilaje fijo, % de marca, ritmo, zona; ajuste del día; % derivados de kg escritos a mano. | F3 |
 | F5 | **Editor de plan: estructura** | Modelos de semana, asignación a las 4 semanas, días, bloques (nombre, categoría, modos). | F2 |
 | F6 | **Editor de plan: prescripciones** | Ejercicios filtrados por categoría, series con objetivos por métrica, sugerencias, rampas, duplicar. | F5 |
-| F7 | **Asignaciones y calendario** | Plan × atletas (con desde–hasta) × inicio, varias asignaciones por atleta, estados activa/pausada/terminada, retomar desde fecha y semana elegidas, ubicación por fecha (ciclo/semana/día), estado de los días por atleta (hecho/en curso/pendiente, y recuperado/falta con la decisión del coach). | F3, F5 |
+| F7 | **Asignaciones y calendario** | Plan × atletas (con desde–hasta) × inicio, varias asignaciones por atleta, estados activa/pausada/terminada, retomar desde fecha y semana elegidas, ubicación por fecha (semana/día), estado de los días por atleta (hecho/en curso/pendiente, y recuperado/falta con la decisión del coach). | F3, F5 |
 | F8 | **Temporizadores** | Expansión a fases, motor contra el reloj, sonido, vibración y pantalla encendida en la PWA. | F0 |
 | F9 | **Sesión de entrenamiento** | La sesión del día (creada con la primera escritura, presentes por quien escribe), objetivos calculados por atleta, ajuste del día, notas, recuperación individual. | F4, F6, F7 |
 | F10 | **Motor de pasos** | Secuencial / circuito × simultáneo / por turnos → lista de pasos; modo guiado con pasada compartida y tiempos de bloque; cambio de modo en vivo que recalcula lo pendiente; marcado fuera de orden. | F9 |
 | F11 | **Bloques por tiempo: WoD y cardio** | AMRAP, EMOM, tabata, for time e intervalos dentro de la sesión; métricas de tiempo, distancia, ritmo y FC; resultados por atleta. | F8, F10 |
 | F12 | **Registro y sincronización en vivo** | Escritura por serie con objetivo y RPE/RIR, borrador local, cola de reintentos, difusión en tiempo real a los dispositivos de la sesión por WebSocket autenticado con ticket, reconexión automática con resincronización por número de secuencia, difusión detrás de una interfaz (en memoria hoy, bus mañana). | F9 |
-| F13 | **Reportes** | Progresión (con RM estimado), volumen e intensidad, balance muscular, dificultades, adherencia y cardio; panel a demanda, resumen de ciclo, resumen post-sesión, exportación a CSV; coach ve todo, atleta lo suyo. | F12 |
+| F13 | **Reportes** | Progresión (con RM estimado), volumen e intensidad, balance muscular, dificultades, adherencia y cardio; panel a demanda, resumen de plan, resumen post-sesión, exportación a CSV; coach ve todo, atleta lo suyo. | F12 |
 | F14 | **Migración desde la referencia** | Catálogo (con músculos y patrón), RMs, planes e historial al modelo nuevo, en un club inicial. Corregir el error 85 %→80 % de octubre 2026 antes de migrar. El test de feb 2026 entra como referencias testeadas. | F2, F3, F6, F12 |
 | F16 | **Análisis del plan** | Motor de métricas compartido (series prescritas o registradas); vista en vivo en el editor, relativa y proyectada en kg; desglose por semana, día/bloque, músculo/patrón y ejercicio; comparación con el plan anterior planificado y ejecutado. | F6 (relativo), F4 (proyección), F12 (ejecutado) |
 | F15 | **Planes de test** | Tipo de plan test, bloques de test (intentos tipo torneo con válido/nulo, contrarreloj de cardio), referencia nueva automática con factor a 100 %, pausar y retomar la asignación regular. | F7, F10, F12 |
@@ -657,7 +664,7 @@ F13.
 
 **Se rescata** (reglas probadas, ver `reference/DISENO.md`):
 
-- el mes modelo de 4 semanas que se repite, y el ciclo como parte de la clave;
+- el mes modelo de 4 semanas (sin la repetición, ver PL9);
 - el calendario por fecha desde el inicio del plan;
 - el registro completo y desnormalizado, con el invariante `rm × pct ≈ kg`;
 - el peso cargable más cercano con barra de 20 y pares de 20/15/10/5/2.5/1.5/1.25 (ahora como
@@ -704,7 +711,7 @@ la sección 3 antes de construir encima.
 | 2026-11-07 | P5 | Factor de trabajo por atleta y ejercicio con RM, con historial. El registro guarda % del plan y % real; en el gimnasio se ve el del plan, en los gráficos el real. |
 | 2026-11-07 | P5b | El factor solo aplica a RMs. |
 | 2026-11-07 | P6 | El modo de atletas tiene un default por bloque y se cambia en vivo; no hay override por ejercicio ni por serie en el editor. |
-| 2026-11-07 | P7 | El plan se repite sin fin, con ciclos idénticos y sin progresión automática. |
+| 2026-11-07 | P7 | ~~El plan se repite sin fin, con ciclos idénticos y sin progresión automática.~~ Reemplazada por PL9. |
 | 2026-11-07 | P8 | Sugerencias de ejercicios en el editor según los principales del día; nada se rellena en vivo. |
 | 2026-11-07 | P9 | Backup periódico de la base y exportación a CSV desde la app. |
 | 2026-11-07 | P10 | ~~Backend en AWS y MongoDB en Atlas, al menor costo.~~ Reemplazada por P10b y luego P10c. La web app se instala como PWA (sigue vigente). |
@@ -715,8 +722,8 @@ la sección 3 antes de construir encima.
 | 2026-11-07 | R3 | El coach ve los reportes de todos; cada atleta solo los suyos. |
 | 2026-11-07 | R4 | El catálogo mapea cada ejercicio a un patrón de movimiento y a grupos musculares con peso (principal 100 %, secundario 50 %). |
 | 2026-11-07 | R5 | El esfuerzo se carga como RPE o como RIR, a elección del atleta, y se guarda como RPE. |
-| 2026-11-07 | R6 | Los reportes llegan como panel a demanda, resumen de ciclo y resumen post-sesión. |
-| 2026-11-07 | T1 | El test es un plan aparte de un ciclo. La asignación regular se pausa; al terminar, el coach la retoma con los RMs nuevos o asigna un plan nuevo. |
+| 2026-11-07 | R6 | Los reportes llegan como panel a demanda, resumen de plan (antes, de ciclo; ver PL9) y resumen post-sesión. |
+| 2026-11-07 | T1 | El test es un plan aparte. La asignación regular se pausa; al terminar, el coach la retoma con los RMs nuevos o asigna un plan nuevo. |
 | 2026-11-07 | T2 | Formatos de test: intentos tipo torneo para fuerza; contrarreloj o distancia en tiempo fijo para cardio. |
 | 2026-11-07 | T3 | El resultado del test se convierte automáticamente en la referencia nueva, vigente desde la fecha del test. |
 | 2026-11-07 | T4 | Con un RM nuevo, el factor de trabajo de ese ejercicio vuelve a 100 %. |
@@ -767,6 +774,8 @@ la sección 3 antes de construir encima.
 | 2026-11-21 | A11 | Un club nuevo se pide y lo aprueba o rechaza un administrador de plataforma desde la app. Quien lo pidió queda como administrador del club, coach y atleta. El catálogo base no se copia. |
 | 2026-11-21 | A12 | Permisos por jerarquía, cada nivel con todo lo de abajo: atleta (lo suyo y la pantalla Entrenamiento) < coach (planes, asignaciones, WoDs, ejercicios, categorías, temporizadores, referencias, ver a todos los atletas; no equipo) < administrador del club (todo en su club: equipo y miembros) < administrador de plataforma (todo en cualquier club, aunque no sea miembro, y lo de plataforma). Decidido por Ari. |
 | 2026-11-21 | R7 | Historial por atleta: sus sesiones pasadas de cualquier plan, con el detalle de kilos y reps. Lo ven el atleta, el coach y el administrador del club. |
+| 2026-12-08 | PL8 | Al planificar, la serie pide solo las métricas del ejercicio: el cardio no pide reps, % ni kg, sino tiempo, distancia, ritmo, zona o calorías. Una prescripción de estiramiento elige los músculos a estirar. Decidido por Ari. |
+| 2026-12-30 | PL9 | Sin ciclos: el plan dura 4 semanas y no se repite; cada mes se arma uno nuevo. Al terminar queda en la semana 4 con un aviso hasta asignar otro. El campo `ciclo` se conserva, en 1, y no hay migración. Reemplaza P7. Decidido por Ari. |
 
 ## 13. Preguntas abiertas
 

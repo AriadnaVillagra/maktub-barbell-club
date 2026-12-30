@@ -563,7 +563,7 @@ PlannedSession _resolveSession(
     throw _Skip('el plan "${plan.name}" tiene más de una asignación que cubre la fecha');
   }
   final assignment = covering.single;
-  final cycle = UbicacionEnCiclo.desdeFechas(inicio: assignment.startDate, fecha: key.date).ciclo;
+  final cycle = UbicacionEnCiclo.conRepeticion(inicio: assignment.startDate, fecha: key.date).ciclo;
   if (cycle != key.cycle && historicMonth(key.plan) == null) {
     throw _Skip(
       'la asignación del plan "${plan.name}" (inicio ${aIsoFecha(assignment.startDate)}) pone la fecha en el '

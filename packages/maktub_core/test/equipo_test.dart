@@ -46,14 +46,14 @@ void main() {
     });
 
     test('validaciones', () {
-      expect(Equipo.deUnaBarra(barraKg: 0).validar(), [EquipoProblem.barNotPositive]);
-      expect(Equipo.deUnaBarra(paresDiscos: [10, -5]).validar(), [EquipoProblem.plateNotPositive]);
-      expect(Equipo.deUnaBarra(paresDiscos: [10, 10]).validar(), [EquipoProblem.duplicatePlate]);
+      expect(Equipo.deUnaBarra(barraKg: 0, paresDiscos: const [10]).validar(), [EquipoProblem.weightNotPositive]);
+      expect(Equipo.deUnaBarra(paresDiscos: [10, -5]).validar(), [EquipoProblem.weightNotPositive]);
+      expect(Equipo.deUnaBarra(paresDiscos: [10, 10]).validar(), [EquipoProblem.duplicateWeight]);
       final muchos = Equipo.deUnaBarra(paresDiscos: [for (var i = 1; i <= maxTiposDisco + 1; i++) i.toDouble()]);
       expect(muchos.validar(), [EquipoProblem.tooManyPlates]);
-      expect(Equipo.deUnaBarra(paresDiscos: const []).validar(), isEmpty);
-      expect(Equipo(barras: const []).validar(), [EquipoProblem.noBars]);
-      expect(Equipo(barras: const [ItemInventario(20), ItemInventario(20)]).validar(), [EquipoProblem.duplicateBar]);
+      expect(Equipo.deUnaBarra(paresDiscos: const []).validar(), [EquipoProblem.noEquipment]);
+      expect(Equipo(barras: const []).validar(), [EquipoProblem.noEquipment]);
+      expect(Equipo(barras: const [ItemInventario(20), ItemInventario(20)]).validar(), [EquipoProblem.duplicateWeight]);
       expect(
         Equipo(discos: const [ItemInventario(10, 0)]).validar(),
         [EquipoProblem.quantityOutOfRange],

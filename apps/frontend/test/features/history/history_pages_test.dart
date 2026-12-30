@@ -224,7 +224,7 @@ void main() {
         expect(find.text('Octubre'), findsOneWidget);
         expect(find.text('Plan eliminado'), findsOneWidget);
         expect(
-          find.text('vie 3 abr 2026 · Ciclo 1 · Semana 2 · Día 3 (Pierna)'),
+          find.text('vie 3 abr 2026 · Semana 2 · Día 3 (Pierna)'),
           findsOneWidget,
         );
         expect(find.text('5/5 series'), findsOneWidget);
@@ -429,7 +429,7 @@ void main() {
       expect(repo.calls, ['session:c1:a1:s1']);
       expect(find.text('vie 3 abr 2026'), findsOneWidget);
       expect(find.text('Abril 2026'), findsOneWidget);
-      expect(find.text('Ciclo 1 · Semana 2 · Día 3 (Pierna)'), findsOneWidget);
+      expect(find.text('Semana 2 · Día 3 (Pierna)'), findsOneWidget);
       expect(find.text('2/5 series'), findsOneWidget);
       expect(find.text('1 estimada'), findsOneWidget);
       expect(find.text('Buen día'), findsOneWidget);

@@ -5,7 +5,7 @@
 /// the dates they were in it: the coach adds or removes athletes at any time without ending the plan (E6.7, decided
 /// by Ari on 2026-11-18), and someone who leaves keeps the days they were in. An athlete can be in any number of
 /// active assignments at once, even two on the same day (no D14 any more).
-/// The plan repeats forever, so a cycle ending never ends an assignment: the coach does, by deactivating or
+/// The plan lasts four weeks and then stays on the last one, so its weeks running out never end an assignment: the coach does, by deactivating or
 /// replacing it. Identifiers are English; the wire (JSON keys and enum values) stays Spanish.
 library;
 
@@ -116,7 +116,7 @@ class Assignment implements DelClub {
   bool hasAthleteOn(String athleteId, DateTime date) =>
       members.any((m) => m.athleteId == athleteId && m.covers(date));
 
-  /// Calendar date (`DateTime.utc(y, m, d)`) the plan's first cycle starts on; travels as `yyyy-MM-dd`.
+  /// Calendar date (`DateTime.utc(y, m, d)`) the plan's first week starts on; travels as `yyyy-MM-dd`.
   final DateTime startDate;
   final AssignmentStatus status;
 

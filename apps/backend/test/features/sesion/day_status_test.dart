@@ -196,10 +196,10 @@ void main() {
       expect(states(json).first, '1.1:pendiente');
     });
 
-    test('a range into the next cycle reads that cycle too', () async {
+    test('a range past the four weeks stays in week 4', () async {
       final s = store()
         ..done['club-a/a1'] = [
-          (cycle: 2, week: 1, day: 1, date: DateTime.utc(2026, 12, 7)),
+          (cycle: 1, week: 4, day: 1, date: DateTime.utc(2026, 12, 7)),
           (cycle: 1, week: 4, day: 3, date: DateTime.utc(2026, 12, 3)),
         ];
       final json = await _json(
@@ -208,7 +208,7 @@ void main() {
       final days = json['dias'] as List;
 
       expect(days.where((d) => d['estado'] == 'hecho').length, 2);
-      expect(days.map((d) => d['ciclo']).toSet(), {1, 2});
+      expect(days.map((d) => (d['ciclo'], d['semana'])).toSet(), {(1, 4)});
     });
 
     test('no active assignment gives an empty list', () async {

@@ -60,7 +60,7 @@ class FakeLiveServer {
     clubId: clubId,
     assignmentId: 'a1',
     planId: 'p1',
-    cycle: 3,
+    cycle: 1,
     week: 4,
     day: 1,
     date: DateTime.utc(2026, 11, 18),

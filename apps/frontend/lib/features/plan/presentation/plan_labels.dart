@@ -1,5 +1,7 @@
 import 'package:maktub_core/maktub_core.dart';
 
+import '../domain/prescription_metrics.dart';
+
 String planTypeLabel(PlanType type) => switch (type) {
   PlanType.regular => 'Regular',
   PlanType.test => 'RM',
@@ -25,13 +27,29 @@ String planVisibilityDetail(PlanVisibility v) => switch (v) {
 String formatNumber(double v) =>
     v == v.roundToDouble() ? '${v.toInt()}' : '$v'.replaceAll('.', ',');
 
-/// One set as "10", "10 al 65 %", "10 con 12,5 kg", "10 con kg por atleta" or "Máx.".
+/// One set as "10", "10 al 65 %", "10 con 12,5 kg", "10 con kg por atleta" or "Máx."; a cardio set without reps
+/// by its targets, as "5000 m en 25:00".
 String _setLabel(PlanSet s) {
+  final cardio = cardioLabel(s);
+  if (s.reps == null && !s.maxReps && cardio.isNotEmpty) return cardio;
   final reps = s.maxReps ? 'Máx.' : '${s.reps ?? '?'}';
   if (s.pct != null) return '$reps al ${formatNumber(s.pct!)} %';
   if (s.kg != null) return '$reps con ${formatNumber(s.kg!)} kg';
   if (s.byAthlete.values.any((l) => l.pct == null && l.kg != null)) return '$reps con kg por atleta';
   return reps;
+}
+
+/// A set's cardio targets, as "5000 m en 25:00 a 5:00/km, zona 2, 300 cal"; empty when it has none.
+String cardioLabel(PlanSet s) {
+  final main = [
+    if (s.distanceM != null) '${formatNumber(s.distanceM!)} m',
+    if (s.seconds != null) formatDuration(s.seconds!),
+  ].join(' en ');
+  return [
+    [main, if (s.paceSecPerKm != null) 'a ${formatDuration(s.paceSecPerKm!)}/km'].where((t) => t.isNotEmpty).join(' '),
+    if (s.zone != null) 'zona ${s.zone}',
+    if (s.calories != null) '${formatNumber(s.calories!)} cal',
+  ].where((t) => t.isNotEmpty).join(', ');
 }
 
 /// The sets as a coach writes them, with equal consecutive sets together: "3x10",

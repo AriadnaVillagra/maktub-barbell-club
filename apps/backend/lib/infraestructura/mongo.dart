@@ -71,7 +71,7 @@ abstract final class Colecciones {
 }
 
 String urlMongoDesdeEntorno() =>
-    Platform.environment['MONGO_URL'] ?? 'mongodb://localhost:27017/maktub';
+    Platform.environment['MONGO_URL'] ?? 'mongodb://localhost:27018/maktub';
 
 Future<Db> abrirMongo([String? url]) async {
   final db = await Db.create(withSafeAtlas(url ?? urlMongoDesdeEntorno()));

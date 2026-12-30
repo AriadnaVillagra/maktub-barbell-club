@@ -181,7 +181,9 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
 
   Future<void> _pickReference() async {
     final chosen = await showExerciseSearchSheet(context, _referenceTargets);
-    if (chosen != null && mounted) setState(() => _referenceExerciseId = chosen.id);
+    if (chosen != null && mounted) {
+      setState(() => _referenceExerciseId = chosen.id);
+    }
   }
 
   String? _validate() {
@@ -230,7 +232,8 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
   @override
   Widget build(BuildContext context) {
     final t = context.textos;
-    bool allowed(DelClub item) => !_isBase || scopeOf(item) == CatalogScope.base;
+    bool allowed(DelClub item) =>
+        !_isBase || scopeOf(item) == CatalogScope.base;
     final categories = widget.categories.where(
       (c) =>
           allowed(c) &&
@@ -242,8 +245,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
     final barWeights = {
       for (final b in team?.barras ?? const <ItemInventario>[]) b.kg,
       if ((_barKg ?? noBarKg) != noBarKg) _barKg!,
-    }.toList()
-      ..sort((a, b) => b.compareTo(a));
+    }.toList()..sort((a, b) => b.compareTo(a));
     final shownBar = barChoice(
       _barKg,
       metrics: _metrics,
@@ -300,6 +302,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
               'default-metric-${_metrics.map((m) => m.cable).join(',')}'
               '-${_defaultMetric?.cable}',
             ),
+            isExpanded: true,
             initialValue: _defaultMetric,
             decoration: const InputDecoration(labelText: 'Métrica objetivo'),
             disabledHint: const Text('Elegí métricas arriba'),
@@ -318,6 +321,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
           ),
           DropdownButtonFormField<String?>(
             key: const ValueKey('field-pattern'),
+            isExpanded: true,
             initialValue: _patternId,
             decoration: const InputDecoration(
               labelText: 'Patrón de movimiento',
@@ -331,32 +335,38 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
           ),
           Text('Músculos', style: t.titleMedium),
           for (final g in groups)
-            Row(
-              key: ValueKey('muscle-${g.id}'),
-              spacing: Espacio.s,
+            Column(
               children: [
-                Expanded(child: Text(g.name)),
-                SegmentedButton<MuscleWeight>(
-                  emptySelectionAllowed: true,
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final w in MuscleWeight.values)
-                      ButtonSegment(
-                        value: w,
-                        label: Text(muscleWeightLabel(w)),
-                      ),
+                Row(
+                  key: ValueKey('muscle-${g.id}'),
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: Text(g.name)),
+                    SegmentedButton<MuscleWeight>(
+                      emptySelectionAllowed: true,
+                      showSelectedIcon: false,
+                      segments: [
+                        for (final w in MuscleWeight.values)
+                          ButtonSegment(
+                            value: w,
+                            label: Text(muscleWeightLabel(w)),
+                          ),
+                      ],
+                      selected: {?_muscles[g.id]},
+                      onSelectionChanged: (s) => setState(() {
+                        s.isEmpty
+                            ? _muscles.remove(g.id)
+                            : _muscles[g.id] = s.single;
+                      }),
+                    ),
                   ],
-                  selected: {?_muscles[g.id]},
-                  onSelectionChanged: (s) => setState(() {
-                    s.isEmpty
-                        ? _muscles.remove(g.id)
-                        : _muscles[g.id] = s.single;
-                  }),
                 ),
+                const Divider(height: Espacio.s),
               ],
             ),
           DropdownButtonFormField<LoadReferenceKind>(
             key: const ValueKey('field-reference'),
+            isExpanded: true,
             initialValue: _referenceKind,
             decoration: const InputDecoration(labelText: 'Referencia de carga'),
             items: [
@@ -385,12 +395,19 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
           if (_usesBar)
             DropdownButtonFormField<double>(
               key: ValueKey('field-bar-${barWeights.length}-$shownBar'),
+              isExpanded: true,
               initialValue: shownBar,
               decoration: const InputDecoration(labelText: 'Barra'),
               items: [
                 for (final kg in barWeights)
-                  DropdownMenuItem(value: kg, child: Text('${formatKg(kg)} kg')),
-                const DropdownMenuItem(value: noBarKg, child: Text('Sin barra')),
+                  DropdownMenuItem(
+                    value: kg,
+                    child: Text('${formatKg(kg)} kg'),
+                  ),
+                const DropdownMenuItem(
+                  value: noBarKg,
+                  child: Text('Sin barra'),
+                ),
               ],
               onChanged: (v) => setState(() => _barKg = v),
             ),

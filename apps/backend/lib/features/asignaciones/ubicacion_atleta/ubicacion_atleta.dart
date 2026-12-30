@@ -15,7 +15,7 @@ import 'ubicacion_atleta_store.dart';
 /// about themselves (404 for anyone else), a coach about any athlete of the club. Response (200):
 ///
 /// `{"fecha": "yyyy-MM-dd", "ubicaciones": [{"asignacion": {"id", "planId", "fechaInicio", "grupoId"?, "atletas"},
-/// "ciclo": 1.., "semana": 1..4}]}`, by `fechaInicio` (ties by id). `atletas` are the athletes in it on [fecha]. Empty `ubicaciones` when there is none. A date before `fechaInicio` is cycle 1, week 1, as in the
+/// "ciclo": 1, "semana": 1..4}]}`, by `fechaInicio` (ties by id). `atletas` are the athletes in it on [fecha]. Empty `ubicaciones` when there is none. A date before `fechaInicio` is cycle 1, week 1, as in the
 /// group's location (E6.4); the day is not decided here (D13).
 ///
 /// 400 if `fecha` is missing or malformed, 404 if the athlete is not in the club, 422 if an active assignment's plan

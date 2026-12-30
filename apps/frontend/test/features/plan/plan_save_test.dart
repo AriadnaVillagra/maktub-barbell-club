@@ -281,7 +281,7 @@ void main() {
           'No se pudo conectar con el servidor (x).',
         );
         await tapSave(tester);
-        expect(find.byKey(const Key('plan-save-error')), findsOneWidget);
+        expect(find.byKey(const Key('plan-problems')), findsOneWidget);
         expect(
           find.text('No se pudo conectar con el servidor (x).'),
           findsOneWidget,
@@ -300,7 +300,7 @@ void main() {
 
         repo.saveFailure = null;
         await tapSave(tester);
-        expect(find.byKey(const Key('plan-save-error')), findsNothing);
+        expect(find.byKey(const Key('plan-problems')), findsNothing);
         expect(find.text('Plan guardado · id p1'), findsOneWidget);
         expect(repo.saved, hasLength(4));
       },

@@ -1,10 +1,10 @@
-# Sistema de archivos
+# File system
 
-- Respeta la estructura y organización existente del proyecto.
-- Antes de crear archivos o carpetas, verifica si ya existen.
-- No dupliques archivos ni estructuras existentes.
-- No reemplaces archivos existentes por contenido generado desde cero sin autorización.
-- Conserva el contenido existente que no esté relacionado con los cambios solicitados.
-- No elimines ni muevas archivos sin autorización cuando pueda perderse información.
-- Al eliminar o mover algo, actualiza en el mismo paso todas las referencias que lo mencionan para que indiquen adónde fue su contenido. No dejes referencias a rutas que ya no existen.
-- Mantén los archivos generados y temporales fuera de las carpetas destinadas al código fuente, salvo que corresponda.
+- Respect the existing structure and organization of the project.
+- Before creating files or folders, check whether they already exist.
+- Do not duplicate existing files or structures.
+- Do not replace existing files with content generated from scratch without authorization.
+- Keep existing content that is unrelated to the requested changes.
+- Do not delete or move files without authorization when information could be lost.
+- When deleting or moving something, update in the same step every reference that mentions it so it points to where its content went. Do not leave references to paths that no longer exist.
+- Keep generated and temporary files out of the source code folders, unless that is where they belong.

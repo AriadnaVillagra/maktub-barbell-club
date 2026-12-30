@@ -17,6 +17,7 @@ import 'guided_more_actions.dart';
 import 'guided_step_view.dart';
 import 'guided_summary.dart';
 import 'providers.dart';
+import 'session_notes.dart';
 import 'session_page.dart';
 import 'session_timers.dart';
 
@@ -699,6 +700,7 @@ class _Preview extends ConsumerWidget {
                       exerciseNameOf(data, block.prescriptions[p]),
                       style: context.textos.titleSmall,
                     ),
+                    PrescriptionNote(prescription: block.prescriptions[p]),
                     if (!steps && block.prescriptions[p].sets.isNotEmpty)
                       Text(
                         setsSummary(block.prescriptions[p].sets),
@@ -856,13 +858,15 @@ class _WholeBlock extends ConsumerWidget {
         if (block.categoryId == wodCategoryId ||
             block.executionMode == ExecutionMode.timed)
           SessionWodTimerButton(block: block),
-        for (final p in block.prescriptions)
+        for (final p in block.prescriptions) ...[
           Text(
             p.sets.isEmpty
                 ? exerciseNameOf(data, p)
                 : '${exerciseNameOf(data, p)} · ${setsSummary(p.sets)}',
             style: context.textos.bodyLarge,
           ),
+          PrescriptionNote(prescription: p),
+        ],
         const SizedBox(height: Espacio.s),
         FilledButton(
           key: const Key('guided-finish-block'),

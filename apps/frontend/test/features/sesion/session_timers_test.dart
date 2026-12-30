@@ -29,7 +29,7 @@ import 'draft_fakes.dart';
 import 'live_fakes.dart';
 
 final _today = DateTime.utc(2026, 11, 18);
-final _start = DateTime.utc(2026, 9, 1);
+final _start = DateTime.utc(2026, 10, 27);
 
 final _timers = [
   timer('rest90', 'Descanso 90', work: 90),
@@ -201,7 +201,7 @@ class _Sessions implements SessionRepository {
       clubId: clubId,
       assignmentId: assignmentId,
       planId: 'p1',
-      cycle: 3,
+      cycle: 1,
       week: week,
       day: day,
       date: date,

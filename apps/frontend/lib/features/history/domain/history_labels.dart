@@ -37,9 +37,9 @@ String historyDateLabel(DateTime d) =>
 /// "Abril 2026": the header of a month in the list.
 String historyMonthLabel(DateTime d) => '${_monthNames[d.month - 1]} ${d.year}';
 
-/// "Ciclo 1 · Semana 2 · Día 3 (Pierna)".
+/// "Semana 2 · Día 3 (Pierna)".
 String historyPositionLabel(HistoryEntry e) =>
-    'Ciclo ${e.cycle} · Semana ${e.week} · Día ${e.day}${e.dayName == null ? '' : ' (${e.dayName})'}';
+    'Semana ${e.week} · Día ${e.day}${e.dayName == null ? '' : ' (${e.dayName})'}';
 
 /// The plan's name, or what is left of one that was deleted.
 String historyPlanLabel(HistoryEntry e) => e.planName ?? 'Plan eliminado';

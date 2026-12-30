@@ -11,6 +11,7 @@ Where things are documented:
 - `docs/milestones/` and `docs/work/`: milestones, plans and their trackers (current status lives there).
 - `docs/features/`: per-feature specs (e.g. `F17-design-system.md`).
 - `docs/infraestructura.md`: production, secrets, backup, hosting, env vars.
+- `docs/despliegue.md`: how to deploy, step by step.
 - `docs/troubleshooting.md`: known problems and verified fixes.
 - `docs/workflow/`: templates and policy for the workflow skills.
 
@@ -30,7 +31,7 @@ docker-compose.yml                 local MongoDB
 `make dev` starts MongoDB, the API (:8080) and the app (:5000); `make api` / `make app` start one side; `make help` lists the rest. Local sign-in has caveats: see `docs/troubleshooting.md`.
 
 ```bash
-docker compose up -d                                   # MongoDB on localhost:27017
+docker compose up -d                                   # MongoDB on localhost:27018
 cd apps/backend && dart_frog dev                       # API on :8080 (CLI: dart pub global activate dart_frog_cli)
 cd apps/backend && dart_frog build                     # production build + Dockerfile in build/
 cd apps/frontend && flutter run -d chrome              # API_URL via --dart-define (default http://localhost:8080)
@@ -46,7 +47,7 @@ dart analyze / flutter analyze                         # per member
 ## Architecture
 
 ### `maktub_core`
-- `src/reglas/`: pure rules shared by both sides: nearest loadable weight (`Equipo`), `%` normalization, daily adjustment and `%` derived from typed kg (`porcentajes.dart`), cycle/week from a start date (`UbicacionEnCiclo`), timer expansion into phases (`fasesDe`).
+- `src/reglas/`: pure rules shared by both sides: nearest loadable weight (`Equipo`), `%` normalization, daily adjustment and `%` derived from typed kg (`porcentajes.dart`), plan week from a start date (`UbicacionEnCiclo`; plans last 4 weeks and don't repeat), timer expansion into phases (`fasesDe`).
 - `src/modelos/`: wire contracts, following "Modelo del dominio" in `docs/diseno.md`. Common base is `DelClub` (every document has `clubId`) and `Auditoria` (created/modified by user + UTC instant). Enums implement `ConCable` with a stable wire name.
 
 ### Backend: vertical slices
