@@ -1,6 +1,7 @@
 ---
 paths:
   - "**/TROUBLESHOOTING.md"
+  - "**/troubleshooting.md"
 ---
 
 # Troubleshooting
